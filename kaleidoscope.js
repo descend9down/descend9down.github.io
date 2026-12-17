@@ -110,6 +110,7 @@ class KaleidoscopeFX {
 
   _initGL() {
     const gl = this.gl;
+    const img = this.img; // was an implicit page-level global; pass it explicitly so the engine works on any page
     const vsSrc = 'attribute vec2 a_pos; void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }';
     const fsSrc = `
       precision highp float;
