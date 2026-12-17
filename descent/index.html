@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Descent &middot; 2026 | DESCEND9DOWN</title>
+<meta name="description" content="Your Descent, 2026: an interactive year in review. Follow the embers down nine circles of hand-made art, music and code, and back into the light.">
+<meta name="theme-color" content="#07060a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your Descent &middot; 2026">
+<meta property="og:description" content="Your Descent, 2026: an interactive year in review. Follow the embers down nine circles of hand-made art, music and code, and back into the light.">
+<meta property="og:image" content="https://descend9down.github.io/descent/img/cover.jpg">
+<meta property="og:url" content="https://descend9down.github.io/descent/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=VT323&display=swap">
+<style>
+  /* Layout: one full-height stage. A near-black overlay with a moving hole (the ember) sits above nine snap-scrolling circles; the last circle reveals a real WebGL kaleidoscope behind it. */
+  :root {
+    --ink: #07060a;
+    --ink-2: #0f0c14;
+    --gold: #e8c98c;
+    --gold-dim: #8f7a52;
+    --ember: #ffb866;
+    --violet: #b48cff;
+    --paper: #f3e6c8;
+    --muted: #9a8f7c;
+    --display: 'Cinzel', 'Times New Roman', serif;
+    --body: 'Cormorant Garamond', Georgia, serif;
+    --mono: 'VT323', 'Courier New', monospace;
+    color-scheme: dark;
+    --sheet: url(img/sheet.jpg);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--ink); color: var(--paper); overflow: hidden; }
+  body { font-family: var(--body); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--gold); }
+
+  #frame { position: fixed; inset: 0; overflow: hidden; background: var(--ink); }
+  body.phone #frame { inset: auto; left: 50%; top: 50%; width: 390px; height: min(100%, 844px); transform: translate(-50%, -50%); border: 1px solid var(--gold-dim); border-radius: 34px; box-shadow: 0 0 90px rgba(0,0,0,0.9); }
+  #stage { position: absolute; inset: 0; }
+  #kcanvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2.4s ease; }
+  #kfallback { position: absolute; inset: -20%; background: var(--sheet) center/cover; opacity: 0; transition: opacity 2.4s ease; filter: saturate(1.4) blur(2px); animation: spin 60s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  body.lit #kcanvas, body.lit #kfallback { opacity: 1; }
+
+  #scroller { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+  #scroller::-webkit-scrollbar { display: none; }
+  .circle { position: relative; height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 70px max(16px, env(safe-area-inset-left, 0px)) 60px max(16px, env(safe-area-inset-right, 0px)); background: var(--ink); text-align: center; }
+  .circle.c9, .coda { background: transparent; }
+  .coda { position: relative; min-height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 80px max(16px, env(safe-area-inset-left, 0px)) 60px max(16px, env(safe-area-inset-right, 0px)); text-align: center; }
+
+  .ring { --fill: 0; position: relative; width: min(66vw, 42vh, 380px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(143,122,82, calc(0.5 + 0.5 * var(--fill))); background: var(--ink-2) center/cover; box-shadow: 0 0 calc(40px + 90px * var(--fill)) rgba(255,184,102, calc(0.08 + 0.3 * var(--fill))), inset 0 0 40px rgba(0,0,0,0.5); flex: none; transition: border-color 0.5s, box-shadow 0.5s; }
+  .ring::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: conic-gradient(var(--ember) calc(var(--fill) * 360deg), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); pointer-events: none; }
+  .ring.done { animation: ringpop 1.4s ease-out; }
+  @keyframes ringpop { 30% { box-shadow: 0 0 160px 30px rgba(255,184,102,0.6); } }
+  .prog { font-family: var(--mono); font-size: 22px; letter-spacing: 0.14em; color: var(--ember); }
+  #veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; transition: opacity 2s ease; }
+  body.lit #veil { opacity: 0; }
+  #descend { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: none; }
+  body.touchy .scrollhint { display: none; } #descend:not([hidden]) { display: block; } body.touchy #kcanvas { inset: auto; left: 0; top: 0; width: 60%; height: 60%; transform: scale(1.6667); transform-origin: 0 0; } body.touchy:not(.phone) #phonebtn { display: none; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+  .ring.hollow { background: transparent; box-shadow: 0 0 80px rgba(255,184,102,0.3); border-color: var(--gold); }
+  .eyebrow { font-family: var(--mono); font-size: 22px; letter-spacing: 0.18em; color: var(--gold-dim); text-transform: uppercase; }
+  h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(22px, 5vw, 34px); letter-spacing: 0.14em; color: var(--paper); text-wrap: balance; }
+  .cap { margin: 0; max-width: 34ch; font-size: clamp(18px, 3.4vw, 22px); line-height: 1.35; color: var(--paper); text-wrap: balance; }
+  .cap.todo { color: var(--muted); font-style: italic; }
+  .standin { font-family: var(--mono); font-size: 18px; letter-spacing: 0.1em; color: var(--muted); }
+  .scrollhint { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 20px; letter-spacing: 0.2em; color: var(--gold-dim); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+
+
+  #hud { position: fixed; z-index: 9; left: 0; right: 0; top: 0; padding: 14px max(16px, env(safe-area-inset-left, 0px)); padding-top: calc(14px + env(safe-area-inset-top, 0px)); display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  .brand { font-family: var(--display); font-size: 13px; letter-spacing: 0.3em; color: var(--gold); text-shadow: 0 0 10px rgba(0,0,0,0.9); }
+  .hudr { display: flex; align-items: center; gap: 10px; }
+  .count { font-family: var(--mono); font-size: 22px; color: var(--ember); letter-spacing: 0.08em; min-width: 5ch; text-align: right; }
+  .chip { background: rgba(10,8,14,0.7); border: 1px solid var(--gold-dim); border-radius: 999px; padding: 6px 12px; font-family: var(--mono); font-size: 18px; letter-spacing: 0.1em; color: var(--gold); }
+  .chip:hover, .chip:focus-visible { border-color: var(--gold); outline: none; box-shadow: 0 0 12px rgba(232,201,140,0.4); }
+
+  #dots { position: fixed; z-index: 9; right: max(10px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; pointer-events: none; }
+  #dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-dim); background: transparent; transition: all 0.4s; }
+  #dots i.done { background: var(--gold-dim); }
+  #dots i.now { background: var(--ember); border-color: var(--ember); box-shadow: 0 0 10px var(--ember); }
+
+  #hint { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); top: calc(58px + env(safe-area-inset-top, 0px)); text-align: center; font-family: var(--mono); font-size: 20px; letter-spacing: 0.14em; color: var(--gold); background: rgba(8,6,12,0.92); border: 1px solid var(--gold-dim); border-radius: 999px; padding: 5px 16px; transition: opacity 1.2s; pointer-events: none; }
+  #hint.off, body.lit #hint { opacity: 0; }
+
+  #gate { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: var(--ink); padding: 24px max(16px, env(safe-area-inset-left, 0px)); }
+  #gate.gone { opacity: 0; pointer-events: none; }
+  #gate > * { position: relative; }
+  #gatefx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .swirlspace { height: min(30vh, 240px); flex: none; }
+  #gate h1 { margin: 6px 0 0; font-family: var(--display); font-weight: 700; font-size: clamp(26px, 6.4vw, 56px); letter-spacing: 0.22em; color: var(--paper); text-indent: 0.22em; text-wrap: balance; }
+  .follow { margin: 18px 0 0; background: none; border: 0; padding: 14px 34px; font-family: var(--body); font-style: italic; font-size: clamp(26px, 5.4vw, 42px); color: var(--paper); cursor: pointer; text-shadow: 0 0 22px rgba(255,184,102,0.35); transition: color 0.4s, text-shadow 0.4s; }
+  .follow:hover, .follow:focus-visible { color: #fff6df; text-shadow: 0 0 26px rgba(255,184,102,0.85), 0 0 60px rgba(255,150,60,0.5); outline: none; }
+  .follow:focus-visible { text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: 10px; }
+  .gq2 { margin: 0; font-style: italic; font-size: clamp(26px, 5.4vw, 42px); opacity: 0; min-height: 1.3em; text-wrap: balance; }
+  .hint2 { font-family: var(--mono); font-size: 18px; letter-spacing: 0.22em; color: var(--gold-dim); opacity: 0.6; animation: hintpulse 3.2s ease-in-out infinite; }
+  @keyframes hintpulse { 50% { opacity: 0.25; } }
+  #gatedark { display: none; }
+  .status { display: grid; justify-items: center; align-items: center; width: min(520px, 100%); min-height: 62px; }
+  .status > * { grid-area: 1 / 1; }
+  .meta { display: flex; flex-direction: column; align-items: center; gap: 8px; transition: opacity 0.6s ease; }
+  .quote { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 1.6s ease 0.8s; text-shadow: 0 0 14px #000, 0 0 4px #000; }
+  .quote em { font-size: clamp(21px, 3.9vw, 29px); line-height: 1.28; color: var(--paper); max-width: 28ch; text-wrap: balance; }
+  .quote.todo em { color: var(--muted); }
+  .quote .qa { font-family: var(--mono); font-size: 18px; letter-spacing: 0.16em; color: var(--gold-dim); }
+  .quote .cue { font-family: var(--mono); font-size: 24px; color: var(--ember); animation: bob 2.4s ease-in-out infinite; }
+  .circle.done .meta { opacity: 0; }
+  .circle.done .quote { opacity: 1; transition-delay: 4.9s; }
+  @media (prefers-reduced-motion: reduce) { .circle.done .quote { transition-delay: 0.6s; } }
+
+  .coda h2 { font-size: clamp(30px, 8vw, 60px); letter-spacing: 0.3em; text-indent: 0.3em; text-shadow: 0 0 30px rgba(0,0,0,0.8); }
+  .coda .cap { text-shadow: 0 0 14px #000, 0 0 4px #000; }
+  .meet { font-family: var(--display); letter-spacing: 0.22em; font-size: 14px; border: 1px solid var(--gold); padding: 12px 22px; border-radius: 999px; text-decoration: none; background: rgba(7,6,10,0.6); }
+  .meet:hover, .meet:focus-visible { background: rgba(232,201,140,0.15); outline: none; }
+  .card { width: min(240px, 60vw); aspect-ratio: 9/16; border: 1px solid var(--gold-dim); background: linear-gradient(#0b0810, #130d1c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+  .card .disc { width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--sheet) center/cover; box-shadow: 0 0 40px rgba(180,140,255,0.5); }
+  .card b { font-family: var(--display); letter-spacing: 0.22em; font-size: 14px; color: var(--paper); }
+  .card span { font-family: var(--mono); font-size: 20px; letter-spacing: 0.1em; color: var(--ember); }
+  .card em { font-family: var(--mono); font-size: 16px; letter-spacing: 0.1em; color: var(--muted); font-style: normal; }
+  .cardrow { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+  #corner { position: fixed; z-index: 15; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; }
+  #notepanel { position: fixed; z-index: 16; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(56px + env(safe-area-inset-bottom, 0px)); max-width: 460px; background: rgba(12,9,18,0.96); border: 1px solid var(--gold-dim); border-radius: 8px; padding: 16px 18px; font-size: 17px; line-height: 1.4; }
+  #notepanel h3 { margin: 0 0 8px; font-family: var(--display); letter-spacing: 0.2em; font-size: 13px; color: var(--gold); }
+  #notepanel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  #notepanel b { color: var(--ember); font-weight: 500; }
+
+  @media (max-width: 560px) { .brand { display: none; } #hud { justify-content: flex-end; } .chip { padding: 5px 9px; font-size: 16px; } .count { font-size: 19px; } }
+  body.phone .brand { display: none; } body.phone #hud { justify-content: flex-end; } body.phone .chip { padding: 5px 9px; font-size: 16px; } body.phone .count { font-size: 19px; }
+  .count { white-space: nowrap; }
+  body.touchy #descend { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); transform: none; }
+  @media (prefers-reduced-motion: reduce) { .scrollhint, #kfallback { animation: none; } }
+
+  .chip { white-space: nowrap; }
+  @media (max-width: 560px) { .long { display: none; } }
+  .txt { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+  @media (min-width: 1000px) and (min-height: 560px) {
+    .circle { flex-direction: row; gap: clamp(36px, 6vw, 120px); padding: 70px 5vw 40px; }
+    .circle:nth-child(even) { flex-direction: row-reverse; }
+    .ring { width: min(46vw, 78vh, 700px); }
+    .txt { width: min(34vw, 500px); align-items: flex-start; text-align: left; }
+    .txt h2 { font-size: clamp(26px, 2.5vw, 40px); }
+    .txt .cap { font-size: clamp(20px, 1.7vw, 27px); max-width: 28ch; }
+    .status { justify-items: start; }
+    .quote { align-items: flex-start; }
+    .quote em { font-size: clamp(22px, 2vw, 32px); max-width: 24ch; }
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ring .xf { position: absolute; inset: 0; border-radius: 50%; background-size: cover; background-position: center; opacity: 0; animation: xfade 12s infinite; }
+  .ring .xf:nth-child(2) { animation-delay: 4s; } .ring .xf:nth-child(3) { animation-delay: 8s; }
+  @keyframes xfade { 0% { opacity: 0; } 8% { opacity: 1; } 33% { opacity: 1; } 41% { opacity: 0; } 100% { opacity: 0; } }
+  .ring video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  #cardcanvas { width: min(240px, 56vw, 30vh); aspect-ratio: 9 / 16; border: 1px solid var(--gold-dim); border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); background: #0b0810; }
+  .cardcount { margin: 0; font-family: var(--mono); font-size: 20px; letter-spacing: 0.1em; color: var(--ember); text-shadow: 0 0 10px #000; }
+  .sharerow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .sharerow .chip { background: rgba(7,6,10,0.7); }
+  #cardmsg { min-height: 1.2em; font-family: var(--mono); font-size: 18px; letter-spacing: 0.1em; color: var(--paper); text-shadow: 0 0 8px #000; }
+  @media (prefers-reduced-motion: reduce) { .ring .xf { animation: none; } .ring .xf:first-child { opacity: 1; } }
+</style>
+<noscript><style>#gate{display:none}</style></noscript>
+</head>
+<body>
+<div id="frame">
+<div id="stage">
+  <canvas id="kcanvas" aria-hidden="true"></canvas>
+  <div id="kfallback" aria-hidden="true"></div>
+  <div id="scroller" tabindex="-1">
+    <section class="circle" id="c1">
+      <div class="ring" role="img" aria-label="The Beholder, one of the first interactive pieces on the site" style="background-image:url(img/ring1_beholder.jpg)"></div>
+      <div class="txt">
+        <h2>THE SITE BEGINS</h2>
+        <p class="cap">April 1: the first commit, and a grid of prints by the end of the week.</p>
+        <div class="status"><p class="quote"><em>It started in April.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c2">
+      <div class="ring" role="img" aria-label="A grid of the nine interactive pieces" style="background-image:url(img/ring2_nine.jpg)"></div>
+      <div class="txt">
+        <h2>NINE PIECES THAT MOVE</h2>
+        <p class="cap">Nine interactive pieces, all from this year. Open one and it unfolds into a kaleidoscope.</p>
+        <div class="status"><p class="quote"><em>Nine. All new this year.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c3">
+      <div class="ring" role="img" aria-label="A piece folded into a nine-fold kaleidoscope" style="background-image:url(img/ring3_engine.jpg)"></div>
+      <div class="txt">
+        <h2>THE KALEIDOSCOPE ENGINE</h2>
+        <p class="cap">I rebuilt it as a shader in September, then swapped in its final version in November.</p>
+        <div class="status"><p class="quote"><em>Rebuilt until it was right.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c4">
+      <div class="ring" role="img" aria-label="The stained-glass cathedral piece, Kalos Eidos" style="background-image:url(img/ring4_cathedral.jpg)"></div>
+      <div class="txt">
+        <h2>THE CATHEDRAL</h2>
+        <p class="cap">October 29: a dark cathedral you can descend into took over the front page.</p>
+        <div class="status"><p class="quote"><em>A descent you can enter.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c5">
+      <div class="ring" role="img" aria-label="Nine early works from the Archive, 2019 to 2023" style="background-image:url(img/ring5_archive.jpg)"></div>
+      <div class="txt">
+        <h2>THE ARCHIVE</h2>
+        <p class="cap">November: nine early works from 2019 to 2023 finally got a home.</p>
+        <div class="status"><p class="quote"><em>The old work, kept.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c6">
+      <div class="ring" role="img" aria-label="The Fool, one of the seventeen tarot cards" style="background-image:url(img/ring6_fool.jpg)"></div>
+      <div class="txt">
+        <h2>AN ARCANE IS BORN</h2>
+        <p class="cap">As they reveal themselves, a new tarot world emerges with vibrance and color.</p>
+        <div class="status"><p class="quote"><em>Seventeen so far.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c7">
+      <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+      <div class="txt">
+        <h2>PU5C1VER5E</h2>
+        <p class="cap">A tarot site and a teaser for a band I love.</p>
+        <div class="status"><p class="quote"><em>Nobody found the door.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle" id="c8">
+      <div class="ring" role="img" aria-label="A teal cassette, the Descend9Sound logo" style="background-image:url(img/ring8_d9s.jpg)"></div>
+      <div class="txt">
+        <h2>DESCEND9SOUND</h2>
+        <p class="cap">Six songs by itsalion, gathered in one place.</p>
+        <div class="status"><p class="quote"><em>Six songs, one home.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="circle c9" id="c9">
+      <div class="ring hollow" role="img" aria-label="An empty ring that fills with light"></div>
+      <div class="txt">
+        <h2>ENTROPY</h2>
+        <p class="cap">A new track, in 6/4 and D minor.</p>
+        <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
+    </section>
+    <section class="coda" id="coda">
+      <h2>LIGHT</h2>
+      <p class="cap">Nine circles, ninety-nine embers, and you. Every piece hand-made; the experience built with Claude.</p>
+      <div class="cardrow">
+        <canvas id="cardcanvas" width="1080" height="1920" role="img" aria-label="Your share card: Descent 2026"></canvas>
+        <p class="cardcount" id="cardcount">0 / 99 + you</p>
+        <div class="sharerow">
+          <button class="chip" id="savecard" type="button">SAVE IMAGE</button>
+          <button class="chip" id="sharecard" type="button">SHARE</button>
+          <button class="chip" id="copylink" type="button">COPY LINK</button>
+        </div>
+        <p id="cardmsg" role="status"></p>
+      </div>
+      <a class="meet" href="https://descend9down.github.io/" target="_blank" rel="noopener">MEET THE NUMERAL BEHIND NINE</a>
+    </section>
+  </div>
+  <canvas id="veil" aria-hidden="true"></canvas>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="chip" id="descend" type="button" hidden>DESCEND</button>
+<div id="hud">
+  <span class="brand">DESCENT &middot; 2026</span>
+  <span class="hudr">
+    <button class="chip" id="lightall" type="button">SKIP<span class="long"> TO LIGHT</span></button>
+    <button class="chip" id="restart" type="button">REPLAY</button>
+    <button class="chip" id="mute" type="button" aria-pressed="false">SOUND ON</button>
+  </span>
+</div>
+<div id="dots" aria-hidden="true"></div>
+<div id="hint">MOVE TO FIND THE LIGHT</div>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<div id="gate">
+  <canvas id="gatefx" aria-hidden="true"></canvas>
+  <div class="swirlspace" aria-hidden="true"></div>
+  <h1>YOUR DESCENT &middot; 2026</h1>
+  <button id="begin" type="button" class="follow" aria-label="Begin. Thou follow me, and I will be thy guide.">Thou follow me&hellip;</button>
+  <p class="gq2" id="gq2" aria-hidden="true">and I will be thy guide.</p>
+  <span class="hint2" aria-hidden="true">CLICK OR TAP TO FOLLOW</span>
+</div>
+
+</div>
+<script src="../kaleidoscope.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hwCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), coarse = hwCoarse;
+  if (hwCoarse) document.body.classList.add('touchy');
+  var frameEl = $('#frame'), phoneMode = false;
+  var scroller = $('#scroller'), veil = $('#veil'), vc = veil.getContext('2d');
+  var fx = $('#fx'), fxc = fx.getContext('2d');
+  var circles = Array.prototype.slice.call(document.querySelectorAll('.circle'));
+  var N = circles.length, PER = 11, TOTAL = (N) * PER;
+  var rings = circles.map(function (c) { return c.querySelector('.ring'); });
+  var progs = circles.map(function (c) { return c.querySelector('.prog'); });
+  var txtEls = circles.map(function (c) { return c.querySelector('.txt'); });
+  var perCircle = circles.map(function () { return 0; });
+  var started = false, lit = false, litAll = false, total = 0, current = 0, lastCatch = 0;
+  var W = innerWidth, H = innerHeight, dpr = 1;
+
+  // difficulty per circle: embers on screen, rise speed, sideways sway, pull toward the torch, darting, shyness, grab radius
+  // difficulty per circle comes from attention (more embers, faster, more sway), never from embers fleeing the light
+  var LEVELS = [
+    { n: 4, speed: 105, sway: 10, pull: 0.5, dart: 0,   grab: 62, cold: 0, cool: 1.0, tv: 110 },
+    { n: 4, speed: 110, sway: 14, pull: 0.3, dart: 0,   grab: 56, cold: 0, cool: 0.9, tv: 115 },
+    { n: 4, speed: 120, sway: 22, pull: 0.2, dart: 0,   grab: 54, cold: 0, cool: 0.8, tv: 120 },
+    { n: 4, speed: 130, sway: 30, pull: 0.2, dart: 0,   grab: 52, cold: 0, cool: 0.7, tv: 125 },
+    { n: 5, speed: 140, sway: 40, pull: 0.2, dart: 0,   grab: 50, cold: 0, cool: 0.6, tv: 130 },
+    { n: 5, speed: 150, sway: 50, pull: 0.2, dart: 0,   grab: 48, cold: 0, cool: 0.5, tv: 135 },
+    { n: 5, speed: 160, sway: 58, pull: 0.2, dart: 0.2, grab: 48, cold: 0, cool: 0.5, tv: 135 },
+    { n: 5, speed: 165, sway: 62, pull: 0.2, dart: 0.3, grab: 48, cold: 0, cool: 0.5, tv: 135 },
+    { n: 4, speed: 70,  sway: 10, pull: 0.2, dart: 0,   grab: 50, cold: 1, cool: 0.7, tv: 95 }
+  ];
+  var FINALE = { n: 16, speed: 66, sway: 36, pull: 0, dart: 0, grab: 0, cold: 0 };
+  var WARM = '255,184,102', COLD = '160,205,255', ASH = '200,180,150';
+  var VS = coarse ? 0.4 : 0.5, vw = 1, vh = 1, MAXP = coarse ? 120 : 300;
+  var dk = 0.86, flare = 0, litSince = 0, calling = false, ringX = 0, ringY = 0, ringR = 0;
+  // the background lifts a little with every circle
+  circles.forEach(function (c, i) {
+    var m = i / 8, a = [7, 6, 10], b = [40, 26, 56];
+    c.style.background = c.classList.contains('c9') ? '' : 'rgb(' + a.map(function (v, k) { return Math.round(v + (b[k] - v) * m); }).join(',') + ')';
+  });
+
+  function sizeFx() {
+    W = frameEl.clientWidth; H = frameEl.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr);
+    fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vw = Math.max(2, Math.round(W * VS)); vh = Math.max(2, Math.round(H * VS)); veil.width = vw; veil.height = vh;
+  }
+  sizeFx();
+
+  // pointer
+  var tx = W / 2, ty = H * 0.55, ex = tx, ey = ty, lastMove = 0, R = 90, flickGust = 0;
+  function setTarget(x, y) { if (coarse) return; tx = x; ty = y; lastMove = performance.now(); }
+  function relPoint(e) { var r = frameEl.getBoundingClientRect(); setTarget(e.clientX - r.left, e.clientY - r.top); }
+  addEventListener('pointermove', relPoint, { passive: true });
+  addEventListener('pointerdown', relPoint, { passive: true });
+  addEventListener('pointerdown', function () { calling = true; }, { passive: true });
+  addEventListener('pointerup', function () { calling = false; }, { passive: true });
+  addEventListener('pointercancel', function () { calling = false; }, { passive: true });
+
+  var dots = $('#dots');
+  for (var d = 0; d < N; d++) dots.appendChild(document.createElement('i'));
+
+  // audio
+  var ac = null, master = null, muted = false;
+  var audioEl = null, audioStarted = false;
+  function startAudio() {
+    audioStarted = true;
+    try {
+      var a = new Audio('audio/descent-loop.mp3'); a.loop = true; a.volume = 0.7; a.muted = muted;
+      var fallback = function () { if (audioEl === a) { audioEl = null; startSynth(); } };
+      a.addEventListener('error', fallback); audioEl = a;
+      var pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
+    } catch (e) { startSynth(); }
+  }
+  function startSynth() {
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.0; master.connect(ac.destination);
+      [36.71, 55.0, 73.42, 110.0].forEach(function (f, i) {
+        var o = ac.createOscillator(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f;
+        var g = ac.createGain(); g.gain.value = 0.12 / (i + 1); o.connect(g); g.connect(master); o.start();
+      });
+      master.gain.linearRampToValueAtTime(0.5, ac.currentTime + 4);
+    } catch (e) { ac = null; }
+  }
+  var STEPS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
+  function note(semi, vol, dur) {
+    if (!ac || muted) return;
+    try {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = 293.66 * Math.pow(2, semi / 12);
+      g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur + 0.1);
+    } catch (e) {}
+  }
+  $('#mute').addEventListener('click', function () {
+    muted = !muted; this.textContent = muted ? 'SOUND OFF' : 'SOUND ON'; this.setAttribute('aria-pressed', muted);
+    if (master) master.gain.value = muted ? 0 : 0.5;
+    if (audioEl) audioEl.muted = muted;
+  });
+
+  // kaleidoscope (the real class, finale only)
+  var kaleido = null, kcanvas = $('#kcanvas');
+  (function () {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        kaleido = new KaleidoscopeFX(kcanvas, img, { glowColor: [180, 110, 255] });
+        if (!kaleido.gl || !kaleido.ready) { kaleido = null; $('#kfallback').style.display = 'block'; }
+      } catch (e) { kaleido = null; $('#kfallback').style.display = 'block'; }
+    };
+    img.src = 'img/sheet.jpg';
+  })();
+  function relayout() { sizeFx(); if (typeof sizeGate === 'function' && gate) sizeGate(); if (kaleido) kaleido.resize(); scroller.scrollTop = Math.min(current, N) * scroller.clientHeight; }
+  if (window.ResizeObserver) new ResizeObserver(relayout).observe(frameEl); else addEventListener('resize', relayout);
+
+  var you = null, youTimer = null;
+  function setLit(on) {
+    if (on === lit) return; lit = on; document.body.classList.toggle('lit', on); litSince = performance.now(); veil.style.display = '';
+    if (on && kaleido) { kaleido.resize(); kaleido.start(); if (reduce) setTimeout(function () { kaleido.stop(); }, 700); }
+    if (!on && kaleido) kaleido.stop();
+    clearTimeout(youTimer);
+    if (on && started) youTimer = setTimeout(function () { you = { x: ex, y: ey, t: 0 }; note(24, 0.2, 3); note(19, 0.12, 3); }, 1200);
+    if (!on) you = null;
+  }
+  function wantLit() { return litAll || current >= N || (current === N - 1 && perCircle[N - 1] >= PER); }
+
+  function syncTouch() {
+    var cur = Math.min(current, N - 1);
+    var hunting = started && !lit && current <= N - 1 && perCircle[cur] < PER;
+    scroller.style.touchAction = (coarse && hunting) ? 'none' : '';
+    $('#descend').hidden = !started || current >= N || (hunting && !coarse && !litAll);
+  }
+  function updateHud() {
+    var ce = $('#count'); if (ce) ce.textContent = total + ' / ' + (TOTAL);
+    var cc = $('#cardcount'); if (cc) cc.textContent = total >= TOTAL ? '99 + you = 100' : total + ' / 99 + you';
+    if (current >= N - 1 || lit) renderCard();
+    var idots = dots.children;
+    for (var d = 0; d < N; d++) idots[d].className = perCircle[d] >= PER ? 'done' : d === current ? 'now' : '';
+  }
+  // share card: drawn on a canvas so what you see is exactly what you save
+  var cardCanvas = $('#cardcanvas'), sheetImg = null, cardKey = '';
+  (function () { var im = new Image(); im.onload = function () { sheetImg = im; cardKey = ''; renderCard(); }; im.src = 'img/sheet.jpg'; })();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cardKey = ''; renderCard(); });
+  function renderCard() {
+    if (!cardCanvas) return;
+    var key = total + '|' + perCircle.join(',') + '|' + (sheetImg ? 1 : 0); if (key === cardKey) return; cardKey = key;
+    var cw = 1080, ch = 1920, c = cardCanvas.getContext('2d');
+    var g = c.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, '#0b0810'); g.addColorStop(1, '#1a1024'); c.fillStyle = g; c.fillRect(0, 0, cw, ch);
+    var rg = c.createRadialGradient(540, 820, 40, 540, 820, 720); rg.addColorStop(0, 'rgba(255,184,102,0.28)'); rg.addColorStop(1, 'rgba(255,184,102,0)'); c.fillStyle = rg; c.fillRect(0, 0, cw, ch);
+    c.textAlign = 'center'; c.fillStyle = '#f3e6c8'; c.font = '700 66px Cinzel, Georgia, serif'; c.fillText('DESCENT \u00b7 2026', 540, 250);
+    c.save(); c.beginPath(); c.arc(540, 820, 380, 0, 6.2832); c.clip();
+    if (sheetImg) c.drawImage(sheetImg, 160, 440, 760, 760); else { c.fillStyle = '#2a1a40'; c.fillRect(160, 440, 760, 760); }
+    c.restore(); c.lineWidth = 6; c.strokeStyle = '#e8c98c'; c.beginPath(); c.arc(540, 820, 386, 0, 6.2832); c.stroke();
+    for (var i = 0; i < N; i++) {
+      var x = 540 + (i - 4) * 100, y = 1370, f = perCircle[i] / PER;
+      c.lineWidth = 6; c.strokeStyle = 'rgba(143,122,82,0.45)'; c.beginPath(); c.arc(x, y, 30, 0, 6.2832); c.stroke();
+      if (f > 0) { c.strokeStyle = '#ffb866'; c.beginPath(); c.arc(x, y, 30, -1.5708, -1.5708 + 6.2832 * f); c.stroke(); }
+    }
+    c.fillStyle = '#ffb866'; c.font = '78px VT323, "Courier New", monospace'; c.fillText(total >= TOTAL ? '99 + you = 100' : total + ' / 99 + you', 540, 1510);
+    c.fillStyle = '#f3e6c8'; c.font = 'italic 48px "Cormorant Garamond", Georgia, serif'; c.fillText('Nine circles. Ninety-nine embers. And you.', 540, 1600);
+    c.fillStyle = '#e8c98c'; c.font = '700 40px Cinzel, Georgia, serif'; c.fillText('DESCEND9DOWN', 540, 1760);
+    c.fillStyle = '#9a8f7c'; c.font = '32px VT323, "Courier New", monospace'; c.fillText('descend9down.github.io/descent', 540, 1822);
+  }
+  function cardMsg(t) { var m = $('#cardmsg'); if (m) { m.textContent = t; clearTimeout(cardMsg.t); cardMsg.t = setTimeout(function () { m.textContent = ''; }, 3500); } }
+  function cardBlob(cb) { renderCard(); cardCanvas.toBlob(cb, 'image/png'); }
+  function saveCard() { cardBlob(function (blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'descent-2026.png'; document.body.appendChild(a); a.click(); a.remove(); cardMsg('Image saved.'); }); }
+  $('#savecard').addEventListener('click', saveCard);
+  $('#sharecard').addEventListener('click', function () {
+    cardBlob(function (blob) {
+      var file = null; try { file = new File([blob], 'descent-2026.png', { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Descent \u00b7 2026', url: location.href }).catch(function () {}); }
+      else if (navigator.share) { navigator.share({ title: 'Descent \u00b7 2026', url: location.href }).catch(function () {}); }
+      else saveCard();
+    });
+  });
+  $('#copylink').addEventListener('click', function () {
+    var done = function () { cardMsg('Link copied.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(done, function () { cardMsg(location.href); }); else cardMsg(location.href);
+  });
+  if (reduce) Array.prototype.forEach.call(document.querySelectorAll('.ring video'), function (v) { v.pause(); });
+
+  function paint(i) {
+    rings[i].style.setProperty('--fill', perCircle[i] / PER);
+    if (progs[i]) progs[i].textContent = perCircle[i] >= PER ? 'CIRCLE LIT' : 'EMBERS ' + perCircle[i] + ' / ' + PER;
+  }
+  var toastT = null;
+  function toast(txt) {
+    var h = $('#hint'); h.textContent = txt; h.classList.remove('off');
+    clearTimeout(toastT); toastT = setTimeout(function () { h.classList.add('off'); }, 2600);
+  }
+
+  // embers and particles
+  var embers = [], parts = [], spawnCool = 0;
+  function colHalf() { return lit ? W / 2 - 24 : Math.min(W * 0.42, 280); }
+  function newEmber(randomY) {
+    var x, y, dx = 0, dy = -1;
+    if (!lit) {
+      // embers arrive from every side and drift across the middle of the screen
+      if (randomY) { x = W * (0.2 + Math.random() * 0.6); y = H * (0.2 + Math.random() * 0.6); }
+      else {
+        var side = Math.floor(Math.random() * 4);
+        if (side === 0) { x = -20; y = Math.random() * H; } else if (side === 1) { x = W + 20; y = Math.random() * H; }
+        else if (side === 2) { x = Math.random() * W; y = -20; } else { x = Math.random() * W; y = H + 20; }
+      }
+      var ax = W / 2 + (Math.random() - 0.5) * W * 0.4, ay = H / 2 + (Math.random() - 0.5) * H * 0.3;
+      if (randomY) { var an0 = Math.random() * 6.28; dx = Math.cos(an0); dy = Math.sin(an0); }
+      else { var dd0 = Math.hypot(ax - x, ay - y) || 1; dx = (ax - x) / dd0; dy = (ay - y) / dd0; }
+    } else { x = W / 2 + (Math.random() * 2 - 1) * colHalf(); y = H + 20 + Math.random() * 40; }
+    return { x: x, y: y, dirx: dx, diry: dy, ph: Math.random() * 6.28, sf: 0.8 + Math.random() * 1.2, dt: 0, dvx: 0, dvy: 0, a: randomY ? 1 : 0, fade: false, trail: [], age: 0 };
+  }
+  function burst(x, y, col, n) {
+    for (var i = 0; i < n && parts.length < MAXP; i++) {
+      var an = Math.random() * 6.28, sp = 40 + Math.random() * 120;
+      parts.push({ x: x, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 20, life: 0.8 + Math.random() * 0.6, max: 1.4, col: col });
+    }
+  }
+  function onCollect(e, L) {
+    perCircle[current]++; total++; lastCatch = performance.now();
+    burst(e.x, e.y, L.cold ? COLD : WARM, reduce ? 0 : 8);
+    if (!reduce) for (var q = 0; q < 10 && parts.length < MAXP; q++) { var an = Math.random() * 6.28; parts.push({ x: e.x, y: e.y, vx: Math.cos(an) * 90, vy: Math.sin(an) * 90, life: 1.4, max: 1.4, col: L.cold ? COLD : WARM, seek: true }); }
+    var k = perCircle[current] - 1;
+    note(STEPS[Math.min(k, 10)], 0.16, 1.3);
+    paint(current);
+    if (total === 1) toast('EMBER FOUND. THE LIGHT GROWS.');
+    if (perCircle[current] >= PER) {
+      circles[current].classList.add('done'); startSeq(current); rings[current].classList.remove('done'); void rings[current].offsetWidth; rings[current].classList.add('done');
+      note(0, 0.14, 2.4); note(7, 0.12, 2.4); note(12, 0.12, 2.4);
+      var lv = $('#live'); if (lv) lv.textContent = 'Circle ' + (current + 1) + ' of 9 is lit.';
+      if (current === N - 1) setLit(wantLit());
+    }
+    updateHud(); syncTouch();
+    e.fade = true; e.a = 0; spawnCool = L.cool || 0.5;
+  }
+
+  function onScroll() {
+    var h = scroller.clientHeight, i = Math.min(Math.round(scroller.scrollTop / h), N);
+    if (i !== current) { current = i; lastCatch = performance.now(); }
+    setLit(wantLit()); updateHud(); syncTouch();
+  }
+  scroller.addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('keydown', function (e) {
+    if (!started) return;
+    var tag = (e.target && e.target.tagName) || '';
+    var h = scroller.clientHeight, step = 70, k = e.key;
+    if (k === 'PageDown') { scroller.scrollBy({ top: h, behavior: 'smooth' }); e.preventDefault(); }
+    else if (k === 'PageUp') { scroller.scrollBy({ top: -h, behavior: 'smooth' }); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
+      if (coarse) return;
+      tx = clamp(tx + (k === 'ArrowLeft' ? -step : k === 'ArrowRight' ? step : 0), 0, W); ty = clamp(ty + (k === 'ArrowUp' ? -step : k === 'ArrowDown' ? step : 0), 0, H); lastMove = performance.now(); e.preventDefault();
+    }
+    else if ((k === ' ' || k === 'Enter') && tag !== 'BUTTON') { calling = true; e.preventDefault(); }
+  });
+  addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') calling = false; });
+
+  $('#descend').addEventListener('click', function () { scroller.scrollBy({ top: scroller.clientHeight, behavior: 'smooth' }); });
+  $('#lightall').addEventListener('click', function () { litAll = true; setLit(true); toast(''); $('#hint').classList.add('off'); });
+
+  $('#begin').addEventListener('click', function () {
+    if (gSeq) { gSeq.skip = Math.max(gSeq.skip, 6.0 - (performance.now() - gSeq.t0) / 1000); return; }
+    startGateSeq();
+  });
+
+  $('#restart').addEventListener('click', function () {
+    perCircle = perCircle.map(function () { return 0; }); total = 0; litAll = false; started = false; you = null; seqs = [];
+    embers = []; parts = []; lastMove = performance.now(); R = 90; current = 0; flare = 0;
+    circles.forEach(function (c, i) { paint(i); rings[i].classList.remove('done'); c.classList.remove('done'); });
+    setLit(false); scroller.scrollTo({ top: 0 }); updateHud(); onScroll(); syncTouch();
+    var h = $('#hint'); clearTimeout(toastT); h.textContent = coarse ? 'TOUCH AND HOLD TO CALL THE EMBERS' : 'MOVE TO FIND THE LIGHT'; h.classList.remove('off');
+    var g = $('#gate'); g.style.display = ''; g.style.opacity = ''; void g.offsetWidth;
+    g.classList.remove('gone'); startGate();
+    if (master) master.gain.value = 0.15;
+  });
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function drawTrail(tr, col, a) {
+    for (var k = 0; k < tr.length; k++) { var q = k / tr.length; fxc.fillStyle = 'rgba(' + col + ',' + (q * 0.38 * a).toFixed(3) + ')'; fxc.beginPath(); fxc.arc(tr[k].x, tr[k].y, 1 + q * 2.2, 0, 6.2832); fxc.fill(); }
+  }
+  // when a circle is full its embers fall from the art and spell the quote
+  var seqs = [];
+  function quoteTargets(emEl) {
+    var tn = emEl.firstChild; if (!tn || tn.nodeType !== 3) return null;
+    var box = emEl.getBoundingClientRect(), cs = getComputedStyle(emEl), pad = 6;
+    var cv = document.createElement('canvas'); cv.width = Math.ceil(box.width) + pad * 2; cv.height = Math.ceil(box.height) + pad * 2;
+    var c2 = cv.getContext('2d'); c2.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; c2.fillStyle = '#fff'; c2.textBaseline = 'alphabetic';
+    var txt = tn.nodeValue, re = /\S+/g, m;
+    while ((m = re.exec(txt))) {
+      var rg = document.createRange(); rg.setStart(tn, m.index); rg.setEnd(tn, m.index + m[0].length);
+      var r = rg.getBoundingClientRect(), mt = c2.measureText(m[0]), asc = mt.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8;
+      c2.fillText(m[0], r.left - box.left + pad, r.top - box.top + pad + asc);
+    }
+    var data = c2.getImageData(0, 0, cv.width, cv.height).data, pts, step = 2;
+    for (;;) {
+      pts = [];
+      for (var y = 0; y < cv.height; y += step) for (var x = 0; x < cv.width; x += step) if (data[(y * cv.width + x) * 4 + 3] > 120) pts.push({ ox: x - pad + (Math.random() - 0.5) * 0.8, oy: y - pad + (Math.random() - 0.5) * 0.8 });
+      if (pts.length <= 520 || step >= 6) break; step++;
+    }
+    return pts;
+  }
+  function startSeq(idx) {
+    if (reduce) return;
+    var em = circles[idx].querySelector('.quote em'); if (!em) return;
+    var pts = quoteTargets(em); if (!pts || !pts.length) return;
+    pts.sort(function (a, b) { return a.ox - b.ox; });
+    var fr = frameEl.getBoundingClientRect(), rg = rings[idx].getBoundingClientRect();
+    var sx = rg.left - fr.left + rg.width / 2, sy = rg.top - fr.top + rg.height / 2, rr = rg.width / 2, bigs = [];
+    for (var k = 0; k < PER; k++) bigs.push({ gi: k, x: sx + (Math.random() - 0.5) * rr * 0.9, y: sy + (Math.random() - 0.2) * rr * 0.6, vx: (Math.random() - 0.5) * 60, vy: 10, delay: k * 0.13, burst: 0.95 + k * 0.13, gone: false, trail: [] });
+    pts.forEach(function (p, i) { p.g = Math.min(PER - 1, Math.floor(i * PER / pts.length)); p.ph = Math.random() * 6.28; p.on = false; p.x = 0; p.y = 0; p.vx = 0; p.vy = 0; p.age = 0; });
+    seqs.push({ t0: performance.now() + 1300, bigs: bigs, pts: pts, em: em, sx: sx, rr: rr });
+  }
+  function hole(cx, cy, rx, ry, a) {
+    vc.save(); vc.translate(cx, cy); vc.scale(1, ry / rx);
+    var g = vc.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, 'rgba(0,0,0,' + a.toFixed(3) + ')'); g.addColorStop(0.84, 'rgba(0,0,0,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    vc.fillStyle = g; vc.fillRect(-rx, -rx, 2 * rx, 2 * rx); vc.restore();
+  }
+  function drawGlow(x, y, r, col, a) {
+    var g = fxc.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,248,225,' + a + ')'); g.addColorStop(0.25, 'rgba(' + col + ',' + (a * 0.85) + ')');
+    g.addColorStop(1, 'rgba(' + col + ',0)');
+    fxc.fillStyle = g; fxc.beginPath(); fxc.arc(x, y, r, 0, 6.2832); fxc.fill();
+  }
+
+  // opening: two embers circle "Thou follow me"; click and the rest fall and spell the rest of the line
+  var gate = $('#gate'), gc = $('#gatefx'), gx = gc.getContext('2d'), gsw = 0, gsh = 0, gcx = 0, gcy = 0, gbx = 0, gby = 0;
+  var gEmbers = [], gOn = false, gPtr = null, glast = performance.now(), gHover = false, gSeq = null, gGame = false;
+  var followBtn = $('#begin'), gq2 = $('#gq2');
+  for (var gi = 0; gi < 9; gi++) gEmbers.push({ orb: gi < 2, r: 30 + (gi % 3) * 28 + Math.random() * 14, w: (gi % 2 ? 1 : -1) * (0.45 + Math.random() * 0.5), ph: gi * 0.7, wob: Math.random() * 6, trail: [], vx: 0, vy: 0, x: 0, y: 0, ang: gi === 1 ? Math.PI : 0, spd: 0.9, gone: false });
+  function sizeGate() {
+    var r = gc.getBoundingClientRect(); gsw = r.width; gsh = r.height; var d = Math.min(window.devicePixelRatio || 1, 2);
+    gc.width = Math.round(gsw * d); gc.height = Math.round(gsh * d); gx.setTransform(d, 0, 0, d, 0, 0);
+    var sp = gate.querySelector('.swirlspace').getBoundingClientRect(); gbx = gsw / 2; gby = sp.top - r.top + sp.height / 2; gcx = gbx; gcy = gby;
+  }
+  gate.addEventListener('pointermove', function (e) { var r = gc.getBoundingClientRect(); gPtr = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; }, { passive: true });
+  ['pointerenter', 'focus'].forEach(function (ev) { followBtn.addEventListener(ev, function () { gHover = true; }); });
+  ['pointerleave', 'blur'].forEach(function (ev) { followBtn.addEventListener(ev, function () { gHover = false; }); });
+  function startGame() {
+    if (gGame) return; gGame = true;
+    $('#hint').textContent = coarse ? 'TOUCH AND HOLD TO CALL THE EMBERS' : 'MOVE TO FIND THE LIGHT';
+    started = true; lastCatch = performance.now(); embers = []; for (var i = 0; i < 4; i++) embers.push(newEmber(true));
+    onScroll(); syncTouch();
+  }
+  function startGateSeq() {
+    if (!audioStarted) startAudio(); else if (!muted && master) master.gain.value = 0.5;
+    if (reduce) { startGame(); gate.style.transition = 'opacity 0.8s ease'; gate.classList.add('gone'); setTimeout(function () { gate.style.display = 'none'; gOn = false; }, 900); return; }
+    var pts = quoteTargets(gq2) || [];
+    pts.sort(function (a, b) { return a.ox - b.ox; });
+    var order = gEmbers.slice().sort(function (a, b) { return a.x - b.x; });
+    order.forEach(function (g, k) { g.gi = k; g.fallAt = 0.05 + k * 0.12; g.gone = false; g.vx = (Math.random() - 0.5) * 30; g.vy = 0; });
+    pts.forEach(function (p, i) { p.g = Math.min(8, Math.floor(i * 9 / pts.length)); p.ph = Math.random() * 6.28; p.on = false; p.x = 0; p.y = 0; p.vx = 0; p.vy = 0; p.age = 0; p.dv = 0; });
+    gSeq = { t0: performance.now(), skip: 0, pts: pts };
+  }
+  function gateFrame(now) {
+    if (!gOn) return;
+    var dt = Math.min(0.05, (now - glast) / 1000); glast = now; var t = now / 1000;
+    if (!gsw) sizeGate();
+    var cr = gc.getBoundingClientRect(), br = followBtn.getBoundingClientRect();
+    var ocx = br.left - cr.left + br.width / 2, ocy = br.top - cr.top + br.height / 2, orx = br.width / 2 - 6, ory = br.height / 2 + 4;
+    var tcx = gbx, tcy = gby;
+    if (gPtr && now - gPtr.t < 2500 && !gSeq) { tcx += (gPtr.x - gbx) * 0.3; tcy += (gPtr.y - gby) * 0.3; }
+    gcx += (tcx - gcx) * Math.min(1, dt * 1.6); gcy += (tcy - gcy) * Math.min(1, dt * 1.6);
+    var st = gSeq ? (now - gSeq.t0) / 1000 + gSeq.skip : 0;
+    if (gSeq) {
+      gate.style.opacity = st < 5.9 ? '' : String(Math.max(0, 1 - (st - 5.9) / 1.4));
+      gq2.style.opacity = String(clamp((st - 3.0) / 0.9, 0, 0.6));
+      if (st >= 5.8) startGame();
+      if (st >= 7.4) { gate.classList.add('gone'); gate.style.display = 'none'; gOn = false; return; }
+    }
+    var gq = gq2.getBoundingClientRect(), qbx = gq.left - cr.left, qby = gq.top - cr.top;
+    gx.clearRect(0, 0, gsw, gsh); gx.globalCompositeOperation = 'lighter';
+    gEmbers.forEach(function (g) {
+      if (!gSeq || st < g.fallAt) {
+        if (g.orb) {
+          g.spd += ((gHover ? 2.3 : 0.9) - g.spd) * Math.min(1, dt * 4); g.ang += dt * g.spd;
+          g.x = ocx + Math.cos(g.ang) * orx; g.y = ocy + Math.sin(g.ang) * ory;
+        } else {
+          var ang = g.ph + t * g.w * (reduce ? 0.35 : 1), rad = g.r * (1 + 0.09 * Math.sin(t * 1.3 + g.wob));
+          g.x = gcx + Math.cos(ang) * rad; g.y = gcy + Math.sin(ang) * rad * 0.66 + Math.sin(t * 1.7 + g.wob) * 4;
+        }
+      } else if (!g.gone) {
+        g.vy += 520 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
+        if (g.y >= qby + gq.height * 0.45 || st >= g.fallAt + 1.6) {
+          g.gone = true;
+          gSeq.pts.forEach(function (p) { if (p.g === g.gi) { var an = Math.random() * 6.28, sp = 40 + Math.random() * 110; p.on = true; p.x = g.x; p.y = g.y; p.vx = Math.cos(an) * sp; p.vy = Math.sin(an) * sp - 30; } });
+        }
+      }
+      if (g.gone) return;
+      g.trail.push({ x: g.x, y: g.y }); if (g.trail.length > 16) g.trail.shift();
+      if (!reduce) for (var k = 0; k < g.trail.length; k++) { var tp = g.trail[k], ta = (k / g.trail.length) * 0.35; gx.fillStyle = 'rgba(255,184,102,' + ta.toFixed(3) + ')'; gx.beginPath(); gx.arc(tp.x, tp.y, 1 + (k / g.trail.length) * 2.2, 0, 6.2832); gx.fill(); }
+      var fl = reduce ? 1 : 0.88 + 0.2 * Math.sin(t * 11 + g.ph * 5) + Math.random() * 0.06, boost = g.orb && gHover ? 1.25 : 1;
+      var gg = gx.createRadialGradient(g.x, g.y, 0, g.x, g.y, 16 * fl * boost);
+      gg.addColorStop(0, 'rgba(255,248,225,0.95)'); gg.addColorStop(0.3, 'rgba(255,184,102,0.7)'); gg.addColorStop(1, 'rgba(255,184,102,0)');
+      gx.fillStyle = gg; gx.beginPath(); gx.arc(g.x, g.y, 16 * fl * boost, 0, 6.2832); gx.fill();
+    });
+    if (gSeq) {
+      var settle = clamp((st - 2.2) / 1.2, 0, 1);
+      gSeq.pts.forEach(function (p) {
+        if (!p.on) return; p.age += dt;
+        if (p.age < 0.22) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; }
+        else { var kk = Math.min(1, dt * 5.5), wob = (1 - settle) * 5; p.x += (qbx + p.ox + Math.sin(t * 3 + p.ph) * wob - p.x) * kk; p.y += (qby + p.oy + Math.cos(t * 2.6 + p.ph) * wob - p.y) * kk; }
+        var pa = 0.62 + 0.3 * Math.sin(t * 4 + p.ph);
+        gx.fillStyle = 'rgba(255,196,120,' + pa.toFixed(3) + ')'; gx.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
+      });
+    }
+    gx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(gateFrame);
+  }
+  function startGate() {
+    gSeq = null; gGame = false; gate.style.opacity = ''; gq2.style.opacity = ''; gate.style.transition = '';
+    gEmbers.forEach(function (g, i) { g.vx = 0; g.vy = 0; g.trail = []; g.gone = false; g.ang = i === 1 ? Math.PI : 0; g.spd = 0.9; });
+    sizeGate(); glast = performance.now(); if (!gOn) { gOn = true; requestAnimationFrame(gateFrame); }
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; var t = now / 1000;
+    var cur = Math.min(current, N - 1);
+    var L = lit ? FINALE : LEVELS[cur];
+    var collectible = started && !lit && current <= N - 1 && perCircle[cur] < PER;
+    var want = lit ? FINALE.n : collectible ? L.n : 0;
+    var idle = now - lastMove > 3000;
+    var fr0 = frameEl.getBoundingClientRect(), rg = rings[cur].getBoundingClientRect();
+    ringX = rg.left - fr0.left + rg.width / 2; ringY = rg.top - fr0.top + rg.height / 2; ringR = rg.width / 2;
+    var touchIdle = coarse && started && !lit;
+    var assist = collectible ? clamp((now - lastCatch - 6000) / 3000, 0, 0.8) : 0;
+    var pf = clamp(scroller.scrollTop / Math.max(1, scroller.clientHeight), 0, 8);
+
+    // torch target: gentle auto-seek in the first circles, or after a long miss streak
+    if (touchIdle) { tx = ringX; ty = ringY; }
+    else if (!coarse && idle && collectible && (current < 3 || now - lastCatch > 5000)) {
+      var best = null, bd = 1e9;
+      embers.forEach(function (e) { if (e.fade) return; var dd = Math.hypot(e.x - ex, e.y - ey); if (dd < bd) { bd = dd; best = e; } });
+      if (best) { tx = best.x + best.dirx * L.speed * 0.4; ty = best.y + best.diry * L.speed * 0.4; }
+    } else if (idle && started && !collectible && !lit) {
+      tx = W / 2 + Math.sin(t / 1.8) * W * 0.18; ty = H * 0.5 + Math.cos(t / 2.3) * H * 0.14;
+    }
+    var k = 1 - Math.pow(idle ? 0.3 : 0.004, dt);
+    ex += (tx - ex) * k; ey += (ty - ey) * k;
+
+    // torch flicker: small, slow, low-frequency so it reads as fire and not a strobe
+    if (Math.random() < dt * 0.7) flickGust = -0.07;
+    flickGust *= Math.max(0, 1 - dt * 4);
+    var f = reduce ? 1 : 1 + 0.035 * Math.sin(t * 7.3) + 0.028 * Math.sin(t * 12.9 + 1.7) + 0.02 * Math.sin(t * 3.1 + 0.4) + flickGust;
+    flare *= Math.max(0, 1 - dt * 3); f += flare;
+    var base = started ? Math.max(42 + total * 2.8, 42 + pf * 26) : 90;
+    var target = lit ? 2600 : base;
+    R += (target - R) * Math.min(1, dt * (lit ? 1.1 : 4));
+    var rr = R * f;
+    var cx = ex + (reduce ? 0 : Math.sin(t * 2.1) * 2.5 + Math.sin(t * 5.3) * 1.2), cy = ey + (reduce ? 0 : Math.cos(t * 1.7) * 2);
+    // darkness veil + warm glow, one small canvas, scaled up by CSS
+    dk = 0.86 - 0.04 * pf;
+    var veilOn = !(lit && now - litSince > 2600);
+    veil.style.display = veilOn ? '' : 'none';
+    if (veilOn) {
+      var sx = cx * VS, sy = cy * VS, sr = Math.max(2, rr * VS), ga = 0.8 + (f - 1) * 3.5;
+      vc.globalCompositeOperation = 'source-over'; vc.clearRect(0, 0, vw, vh);
+      vc.fillStyle = 'rgba(5,4,8,' + dk.toFixed(3) + ')'; vc.fillRect(0, 0, vw, vh);
+      vc.globalCompositeOperation = 'destination-out';
+      if (!coarse || !started) {
+        var hg = vc.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        hg.addColorStop(0, 'rgba(0,0,0,1)'); hg.addColorStop(0.3, 'rgba(0,0,0,1)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+        vc.fillStyle = hg; vc.fillRect(0, 0, vw, vh);
+      }
+      // each piece of art keeps its own light: dim at first, fully lit once its 11 embers are in
+      var fr1 = frameEl.getBoundingClientRect();
+      for (var ri = 0; ri < N - 1; ri++) {
+        var rc = rings[ri].getBoundingClientRect();
+        if (rc.bottom < fr1.top || rc.top > fr1.bottom) continue;
+        var fl = perCircle[ri] / PER, rcx = (rc.left - fr1.left + rc.width / 2) * VS, rcy = (rc.top - fr1.top + rc.height / 2) * VS, rrr = rc.width / 2 * VS * 1.2;
+        hole(rcx, rcy, rrr, rrr, 0.2 + 0.8 * fl);
+        var te = txtEls[ri], ta = (coarse && started) ? 0.3 + 0.5 * fl : 0.55 * fl;
+        if (te && ta > 0) {
+          var tr = te.getBoundingClientRect();
+          hole((tr.left - fr1.left + tr.width / 2) * VS, (tr.top - fr1.top + tr.height / 2) * VS, Math.max(tr.width * 0.62, 70) * VS, Math.max(tr.height * 0.72, 60) * VS, ta);
+        }
+      }
+      vc.globalCompositeOperation = 'source-over';
+      if (!coarse || !started) {
+        var wg = vc.createRadialGradient(sx, sy, 0, sx, sy, sr * 1.3);
+        wg.addColorStop(0, 'rgba(255,170,80,' + (0.13 * ga).toFixed(3) + ')'); wg.addColorStop(0.45, 'rgba(255,120,40,' + (0.08 * ga).toFixed(3) + ')');
+        wg.addColorStop(0.75, 'rgba(140,30,10,' + (0.05 * ga).toFixed(3) + ')'); wg.addColorStop(1, 'rgba(140,30,10,0)');
+        vc.fillStyle = wg; vc.fillRect(0, 0, vw, vh);
+      }
+    }
+
+    // ember population
+    var active = embers.filter(function (e) { return !e.fade; });
+    spawnCool -= dt;
+    if (started) {
+      if (active.length < want && spawnCool <= 0) { embers.push(newEmber(false)); spawnCool = L.cool || 0.35; }
+      if (active.length > want) active[active.length - 1].fade = true;
+    }
+    // step + draw
+    fxc.clearRect(0, 0, W, H); fxc.globalCompositeOperation = 'lighter';
+    var col = lit ? WARM : !collectible ? ASH : L.cold ? COLD : WARM, sp = L.speed * (reduce ? 0.6 : 1) * (coarse ? 0.85 : 1), sw = L.sway * (coarse ? 0.8 : 1);
+    for (var i = embers.length - 1; i >= 0; i--) {
+      var e = embers[i];
+      var touchMode = coarse && collectible;
+      e.age += dt;
+      if (!touchMode) { e.x += e.dirx * sp * dt; e.y += e.diry * sp * dt; }
+      var swv = Math.sin(t * e.sf + e.ph) * sw * dt; e.x += -e.diry * swv; e.y += e.dirx * swv;
+      if (touchMode && !e.fade) {
+        var rx = ringX - e.x, ry = ringY - e.y, rd = Math.hypot(rx, ry) || 1, vv = ((L.tv || 112) + (calling ? 200 : 0)) * (0.75 + 0.25 * Math.min(1, rd / 200));
+        e.x += rx / rd * vv * dt; e.y += ry / rd * vv * dt;
+        if (rd < ringR * 0.45) { onCollect(e, L); continue; }
+      }
+      var dx = ex - e.x, dy = ey - e.y, d = Math.hypot(dx, dy) || 1;
+      var pull = collectible ? Math.max(L.pull, assist, (calling && !coarse) ? 0.8 : 0) : 0;
+      var pr = 120 + 300 * Math.min(1, pull);
+      if (pull > 0 && d < pr) { var v = pull * 260 * (1 - d / pr); e.x += dx / d * v * dt; e.y += dy / d * v * dt; }
+      if (L.dart) {
+        if (e.dt > 0) { e.dt -= dt; e.x += e.dvx * dt; e.y += e.dvy * dt; }
+        else if (Math.random() < dt * L.dart) { e.dt = 0.2; e.dvx = (Math.random() - 0.5) * 360; e.dvy = (Math.random() - 0.5) * 240; }
+      }
+      if (lit) { var ch = colHalf(); e.x = clamp(e.x, W / 2 - ch, W / 2 + ch); }
+      if (!touchMode && e.age > 1 && (e.x < -80 || e.x > W + 80 || e.y < -80 || e.y > H + 80)) {
+        if (e.fade) { embers.splice(i, 1); continue; }
+        var ne = newEmber(false); e.x = ne.x; e.y = ne.y; e.dirx = ne.dirx; e.diry = ne.diry; e.a = 0; e.trail = []; e.age = 0;
+      }
+      e.a = e.fade ? e.a - dt * (collectible ? 1.2 : 2.6) : Math.min(1, e.a + dt * 1.5);
+      if (e.a <= 0) { embers.splice(i, 1); continue; }
+      if (!coarse && collectible && !e.fade && d < L.grab) { onCollect(e, L); continue; }
+      if (!reduce && Math.random() < dt * 16 && parts.length < MAXP) parts.push({ x: e.x + (Math.random() - 0.5) * 6, y: e.y + 4, vx: (Math.random() - 0.5) * 14, vy: 6 + Math.random() * 18, life: 0.7 + Math.random() * 0.7, max: 1.4, col: col });
+      var prox = clamp(1 - d / (R * 1.15), 0, 1);
+      var al = (collectible ? (coarse ? 1 : 0.75 + 0.25 * prox) : lit ? 0.95 : 0.22) * e.a;
+      var fl = reduce ? 1 : 0.88 + 0.2 * Math.sin(t * 11 + e.ph * 5) + Math.random() * 0.06;
+      e.trail.push({ x: e.x, y: e.y }); if (e.trail.length > 14) e.trail.shift();
+      if (!reduce) drawTrail(e.trail, col, al * 0.8);
+      drawGlow(e.x, e.y, 18 * fl, col, al);
+    }
+    // quote sequences
+    for (var si = seqs.length - 1; si >= 0; si--) {
+      var sq = seqs[si], st = (now - sq.t0) / 1000;
+      if (st < 0) continue;
+      if (st > 5.8) { seqs.splice(si, 1); continue; }
+      var eb = sq.em.getBoundingClientRect(), bx = eb.left - fr0.left, by = eb.top - fr0.top;
+      var fadeA = st < 4.0 ? 1 : Math.max(0, 1 - (st - 4.0) / 1.5), bright = lit;
+      if (bright) fxc.globalCompositeOperation = 'source-over';
+      sq.bigs.forEach(function (b) {
+        if (b.gone || st < b.delay) return;
+        var qcx = bx + eb.width / 2, qcy = by + eb.height / 2, arrived;
+        if (Math.abs(qcx - sq.sx) > sq.rr * 1.05) {
+          // text sits beside the art: the embers travel across to it
+          var ddx = qcx - b.x, ddy = qcy - b.y, dist = Math.hypot(ddx, ddy) || 1, spd = Math.max(260, dist * 1.4);
+          b.vx += (ddx / dist * spd - b.vx) * Math.min(1, dt * 4); b.vy += (ddy / dist * spd - b.vy) * Math.min(1, dt * 4);
+          b.x += b.vx * dt; b.y += b.vy * dt; arrived = dist < 80;
+        } else {
+          b.vy += 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt; arrived = b.y >= by + eb.height * 0.45;
+        }
+        b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 14) b.trail.shift();
+        drawTrail(b.trail, bright ? '255,230,180' : WARM, 1); drawGlow(b.x, b.y, 18, bright ? '255,230,180' : WARM, Math.min(1, (st - b.delay) * 6));
+        if (arrived || st >= b.burst + 1.4) {
+          b.gone = true;
+          sq.pts.forEach(function (p) { if (p.g === b.gi) { var an = Math.random() * 6.28, sp = 40 + Math.random() * 110; p.on = true; p.x = b.x; p.y = b.y; p.vx = Math.cos(an) * sp; p.vy = Math.sin(an) * sp - 30; } });
+        }
+      });
+      var settle = clamp((st - 2.4) / 1.2, 0, 1);
+      sq.pts.forEach(function (p) {
+        if (!p.on) return; p.age += dt;
+        if (p.age < 0.22) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; }
+        else { var kk = Math.min(1, dt * 5.5), wob = (1 - settle) * 5; p.x += (bx + p.ox + Math.sin(t * 3 + p.ph) * wob - p.x) * kk; p.y += (by + p.oy + Math.cos(t * 2.6 + p.ph) * wob - p.y) * kk; }
+        var pa = (0.62 + 0.3 * Math.sin(t * 4 + p.ph)) * fadeA;
+        fxc.fillStyle = bright ? 'rgba(255,238,200,' + pa.toFixed(3) + ')' : 'rgba(255,196,120,' + pa.toFixed(3) + ')';
+        fxc.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
+      });
+      if (bright) fxc.globalCompositeOperation = 'lighter';
+    }
+    // you: the hundredth ember
+    if (you) {
+      you.t += dt; you.y -= 46 * dt; you.x += Math.sin(you.t * 1.3) * 22 * dt;
+      var ya = you.t < 5 ? 1 : Math.max(0, 1 - (you.t - 5) / 3);
+      if (!reduce && parts.length < MAXP) parts.push({ x: you.x + (Math.random() - 0.5) * 8, y: you.y + 6, vx: (Math.random() - 0.5) * 18, vy: 10 + Math.random() * 20, life: 1.1, max: 1.1, col: '255,240,200' });
+      drawGlow(you.x, you.y, 24 * (0.9 + 0.12 * Math.sin(t * 9)), '255,230,170', ya);
+      if (you.t > 8) you = null;
+    }
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var p = parts[j]; p.life -= dt; if (p.life <= 0) { parts.splice(j, 1); continue; }
+      if (p.seek) {
+        var sdx = ex - p.x, sdy = ey - p.y, sd = Math.hypot(sdx, sdy) || 1;
+        p.vx += sdx / sd * 1400 * dt; p.vy += sdy / sd * 1400 * dt; p.vx *= 0.93; p.vy *= 0.93;
+        if (sd < 16 || lit) { flare = Math.min(0.2, flare + 0.025); parts.splice(j, 1); continue; }
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt; if (!p.seek) p.vx *= 0.98;
+      fxc.fillStyle = 'rgba(' + p.col + ',' + (0.7 * p.life / p.max) + ')';
+      fxc.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
+    }
+    fxc.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  startGate();
+  circles.forEach(function (c, i) { paint(i); });
+  updateHud(); onScroll();
+})();
+</script>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#f3e6c8;background:#07060a;font:20px Georgia,serif;text-align:center;padding:24px">Your Descent needs JavaScript. Please turn it on and reload.</p></noscript>
+</body>
+</html>
