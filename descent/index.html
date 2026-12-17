@@ -156,6 +156,21 @@
   .ring .xf:nth-child(2) { animation-delay: 4s; } .ring .xf:nth-child(3) { animation-delay: 8s; }
   @keyframes xfade { 0% { opacity: 0; } 8% { opacity: 1; } 33% { opacity: 1; } 41% { opacity: 0; } 100% { opacity: 0; } }
   .ring video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .ring .ringkw { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+  .ring canvas.ringk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: scale(1.32); opacity: 0; transition: opacity 0.8s ease; }
+  .ring canvas.ringk.on { opacity: 1; }
+  .go { display: none; font-family: var(--mono); font-size: 18px; letter-spacing: 0.16em; color: var(--ember); text-decoration: none; border: 1px solid var(--gold-dim); border-radius: 999px; padding: 8px 18px; background: rgba(7,6,10,0.65); text-shadow: 0 0 8px #000; opacity: 0; }
+  .go:hover, .go:focus-visible { color: #fff6df; border-color: var(--ember); outline: none; }
+  .circle.done .go, body.lit .go { display: inline-block; animation: goin 1.2s ease 5.6s forwards; }
+  body.lit .go { animation-delay: 0.4s; }
+  @keyframes goin { to { opacity: 1; } }
+  #kfallback { filter: none; animation: none; background: none; overflow: hidden; }
+  #kfallback::before, #kfallback::after { content: ''; position: absolute; inset: -30%; background: var(--sheet) center/cover; }
+  #kfallback::before { animation: kfa 26s linear infinite; }
+  #kfallback::after { animation: kfb 38s linear infinite; mix-blend-mode: screen; opacity: 0.6; -webkit-mask: radial-gradient(circle, #000 25%, transparent 72%); mask: radial-gradient(circle, #000 25%, transparent 72%); }
+  @keyframes kfa { from { transform: rotate(0) scale(1.15); } to { transform: rotate(360deg) scale(1.15); } }
+  @keyframes kfb { from { transform: rotate(360deg) scale(1.5); } to { transform: rotate(0) scale(1.5); } }
+  @media (prefers-reduced-motion: reduce) { #kfallback::before, #kfallback::after { animation: none; } }
   #cardcanvas { width: min(240px, 56vw, 30vh); aspect-ratio: 9 / 16; border: 1px solid var(--gold-dim); border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); background: #0b0810; }
   .cardcount { margin: 0; font-family: var(--mono); font-size: 20px; letter-spacing: 0.1em; color: var(--ember); text-shadow: 0 0 10px #000; }
   .sharerow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -177,6 +192,7 @@
         <h2>THE SITE BEGINS</h2>
         <p class="cap">April 1: the first commit, and a grid of prints by the end of the week.</p>
         <div class="status"><p class="quote"><em>It started in April.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">SEE THE SITE &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c2">
@@ -185,6 +201,7 @@
         <h2>NINE PIECES THAT MOVE</h2>
         <p class="cap">Nine interactive pieces, all from this year. Open one and it unfolds into a kaleidoscope.</p>
         <div class="status"><p class="quote"><em>Nine. All new this year.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">OPEN A PIECE &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c3">
@@ -193,6 +210,7 @@
         <h2>THE KALEIDOSCOPE ENGINE</h2>
         <p class="cap">I rebuilt it as a shader in September, then swapped in its final version in November.</p>
         <div class="status"><p class="quote"><em>Rebuilt until it was right.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/scarab.html" target="_blank" rel="noopener">SPIN ONE &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c4">
@@ -201,6 +219,7 @@
         <h2>THE CATHEDRAL</h2>
         <p class="cap">October 29: a dark cathedral you can descend into took over the front page.</p>
         <div class="status"><p class="quote"><em>A descent you can enter.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/kalos_eidos.html" target="_blank" rel="noopener">ENTER THE CATHEDRAL &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c5">
@@ -209,6 +228,7 @@
         <h2>THE ARCHIVE</h2>
         <p class="cap">November: nine early works from 2019 to 2023 finally got a home.</p>
         <div class="status"><p class="quote"><em>The old work, kept.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/archive.html" target="_blank" rel="noopener">VISIT THE ARCHIVE &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c6">
@@ -217,14 +237,16 @@
         <h2>AN ARCANE IS BORN</h2>
         <p class="cap">As they reveal themselves, a new tarot world emerges with vibrance and color.</p>
         <div class="status"><p class="quote"><em>Seventeen so far.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      
       </div>
     </section>
     <section class="circle" id="c7">
       <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
       <div class="txt">
         <h2>PU5C1VER5E</h2>
-        <p class="cap">A tarot site and a teaser for a band I love.</p>
-        <div class="status"><p class="quote"><em>Nobody found the door.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <p class="cap">A tarot site and a teaser, an homage to a band I love. Not fan art.</p>
+        <div class="status"><p class="quote"><em>Art breathing art breathing art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      
       </div>
     </section>
     <section class="circle" id="c8">
@@ -233,6 +255,7 @@
         <h2>DESCEND9SOUND</h2>
         <p class="cap">Six songs by itsalion, gathered in one place.</p>
         <div class="status"><p class="quote"><em>Six songs, one home.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/descend9sound/" target="_blank" rel="noopener">LISTEN &rarr;</a>
       </div>
     </section>
     <section class="circle c9" id="c9">
@@ -241,6 +264,7 @@
         <h2>ENTROPY</h2>
         <p class="cap">A new track, in 6/4 and D minor.</p>
         <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      
       </div>
     </section>
     <section class="coda" id="coda">
@@ -402,7 +426,7 @@
     };
     img.src = 'img/sheet.jpg';
   })();
-  function relayout() { sizeFx(); if (typeof sizeGate === 'function' && gate) sizeGate(); if (kaleido) kaleido.resize(); scroller.scrollTop = Math.min(current, N) * scroller.clientHeight; }
+  function relayout() { sizeFx(); if (typeof sizeGate === 'function' && gate) sizeGate(); if (kaleido) kaleido.resize(); if (ringk) ringk.resize(); scroller.scrollTop = Math.min(current, N) * scroller.clientHeight; }
   if (window.ResizeObserver) new ResizeObserver(relayout).observe(frameEl); else addEventListener('resize', relayout);
 
   var you = null, youTimer = null;
@@ -410,10 +434,31 @@
     if (on === lit) return; lit = on; document.body.classList.toggle('lit', on); litSince = performance.now(); veil.style.display = '';
     if (on && kaleido) { kaleido.resize(); kaleido.start(); if (reduce) setTimeout(function () { kaleido.stop(); }, 700); }
     if (!on && kaleido) kaleido.stop();
+    syncRingK();
     clearTimeout(youTimer);
     if (on && started) youTimer = setTimeout(function () { you = { x: ex, y: ey, t: 0 }; note(24, 0.2, 3); note(19, 0.12, 3); }, 1200);
     if (!on) you = null;
   }
+  var ringk = null, rkCanvas = null;
+  (function () {
+    var host = rings[2]; if (!host || typeof KaleidoscopeFX === 'undefined') return;
+    var im = new Image();
+    im.onload = function () {
+      try {
+        rkCanvas = document.createElement('canvas'); rkCanvas.className = 'ringk'; rkCanvas.setAttribute('aria-hidden', 'true'); var wrap = document.createElement('div'); wrap.className = 'ringkw'; wrap.appendChild(rkCanvas); host.appendChild(wrap);
+        ringk = new KaleidoscopeFX(rkCanvas, im, { glowColor: [80, 200, 180] });
+        if (!ringk.gl || !ringk.ready) { ringk = null; wrap.remove(); return; }
+        ringk.resize(); ringk.randomize(); rkCanvas.classList.add('on'); syncRingK();
+      } catch (e) { ringk = null; if (rkCanvas && rkCanvas.parentNode) rkCanvas.parentNode.remove(); }
+    };
+    im.src = 'img/engine_src.jpg';
+  })();
+  function syncRingK() {
+    if (!ringk) return;
+    var want = started && !lit && current === 2 && !reduce && !document.hidden;
+    if (want && !ringk.active) { ringk.resize(); ringk.start(); } else if (!want && ringk.active) ringk.stop();
+  }
+  document.addEventListener('visibilitychange', syncRingK);
   function wantLit() { return litAll || current >= N || (current === N - 1 && perCircle[N - 1] >= PER); }
 
   function syncTouch() {
@@ -527,7 +572,7 @@
   function onScroll() {
     var h = scroller.clientHeight, i = Math.min(Math.round(scroller.scrollTop / h), N);
     if (i !== current) { current = i; lastCatch = performance.now(); }
-    setLit(wantLit()); updateHud(); syncTouch();
+    setLit(wantLit()); updateHud(); syncTouch(); syncRingK();
   }
   scroller.addEventListener('scroll', onScroll, { passive: true });
   addEventListener('keydown', function (e) {
