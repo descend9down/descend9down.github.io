@@ -139,6 +139,18 @@
 
   .chip { white-space: nowrap; }
   @media (max-width: 560px) { .long { display: none; } }
+  .txt { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+  @media (min-width: 1000px) and (min-height: 560px) {
+    .circle { flex-direction: row; gap: clamp(36px, 6vw, 120px); padding: 70px 5vw 40px; }
+    .circle:nth-child(even) { flex-direction: row-reverse; }
+    .ring { width: min(46vw, 78vh, 700px); }
+    .txt { width: min(34vw, 500px); align-items: flex-start; text-align: left; }
+    .txt h2 { font-size: clamp(26px, 2.5vw, 40px); }
+    .txt .cap { font-size: clamp(20px, 1.7vw, 27px); max-width: 28ch; }
+    .status { justify-items: start; }
+    .quote { align-items: flex-start; }
+    .quote em { font-size: clamp(22px, 2vw, 32px); max-width: 24ch; }
+  }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ring .xf { position: absolute; inset: 0; border-radius: 50%; background-size: cover; background-position: center; opacity: 0; animation: xfade 12s infinite; }
   .ring .xf:nth-child(2) { animation-delay: 4s; } .ring .xf:nth-child(3) { animation-delay: 8s; }
@@ -161,57 +173,75 @@
   <div id="scroller" tabindex="-1">
     <section class="circle" id="c1">
       <div class="ring" role="img" aria-label="The Beholder, one of the first interactive pieces on the site" style="background-image:url(img/ring1_beholder.jpg)"></div>
-      <h2>THE SITE BEGINS</h2>
-      <p class="cap">April 1: the first commit, and a grid of prints by the end of the week.</p>
-      <div class="status"><p class="quote"><em>It started in April.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="txt">
+        <h2>THE SITE BEGINS</h2>
+        <p class="cap">April 1: the first commit, and a grid of prints by the end of the week.</p>
+        <div class="status"><p class="quote"><em>It started in April.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c2">
       <div class="ring" role="img" aria-label="A grid of the nine interactive pieces" style="background-image:url(img/ring2_nine.jpg)"></div>
-      <h2>NINE PIECES THAT MOVE</h2>
-      <p class="cap">Nine interactive pieces, all from this year. Open one and it unfolds into a kaleidoscope.</p>
-      <div class="status"><p class="quote"><em>Nine. All new this year.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="txt">
+        <h2>NINE PIECES THAT MOVE</h2>
+        <p class="cap">Nine interactive pieces, all from this year. Open one and it unfolds into a kaleidoscope.</p>
+        <div class="status"><p class="quote"><em>Nine. All new this year.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c3">
       <div class="ring" role="img" aria-label="A piece folded into a nine-fold kaleidoscope" style="background-image:url(img/ring3_engine.jpg)"></div>
-      <h2>THE KALEIDOSCOPE ENGINE</h2>
-      <p class="cap">I rebuilt it as a shader in September, then swapped in its final version in November.</p>
-      <div class="status"><p class="quote"><em>Rebuilt until it was right.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="txt">
+        <h2>THE KALEIDOSCOPE ENGINE</h2>
+        <p class="cap">I rebuilt it as a shader in September, then swapped in its final version in November.</p>
+        <div class="status"><p class="quote"><em>Rebuilt until it was right.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c4">
       <div class="ring" role="img" aria-label="The stained-glass cathedral piece, Kalos Eidos" style="background-image:url(img/ring4_cathedral.jpg)"></div>
-      <h2>THE CATHEDRAL</h2>
-      <p class="cap">October 29: a dark cathedral you can descend into took over the front page.</p>
-      <div class="status"><p class="quote"><em>A descent you can enter.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="txt">
+        <h2>THE CATHEDRAL</h2>
+        <p class="cap">October 29: a dark cathedral you can descend into took over the front page.</p>
+        <div class="status"><p class="quote"><em>A descent you can enter.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c5">
-      <div class="ring" role="img" aria-label="The Archive page with early works from 2019 to 2023" style="background-image:url(img/ring5_archive.jpg)"></div>
-      <h2>THE ARCHIVE</h2>
-      <p class="cap">November: nine early works from 2019 to 2023 finally got a home.</p>
-      <div class="status"><p class="quote"><em>The old work, kept.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="ring" role="img" aria-label="Nine early works from the Archive, 2019 to 2023" style="background-image:url(img/ring5_archive.jpg)"></div>
+      <div class="txt">
+        <h2>THE ARCHIVE</h2>
+        <p class="cap">November: nine early works from 2019 to 2023 finally got a home.</p>
+        <div class="status"><p class="quote"><em>The old work, kept.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c6">
-      <div class="ring" role="img" aria-label="Three of the tarot cards: The Hermit, the Knight of Pentacles and The Fool"><span class="xf" style="background-image:url(img/ring6_hermit.jpg)"></span><span class="xf" style="background-image:url(img/ring6_knight.jpg)"></span><span class="xf" style="background-image:url(img/ring6_fool.jpg)"></span></div>
-      <h2>SEVENTEEN TAROT CARDS</h2>
-      <p class="cap">Made one at a time, some from fallen leaves and frost.</p>
-      <div class="status"><p class="quote"><em>Seventeen so far.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="ring" role="img" aria-label="The Fool, one of the seventeen tarot cards" style="background-image:url(img/ring6_fool.jpg)"></div>
+      <div class="txt">
+        <h2>AN ARCANE IS BORN</h2>
+        <p class="cap">As they reveal themselves, a new tarot world emerges with vibrance and color.</p>
+        <div class="status"><p class="quote"><em>Seventeen so far.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c7">
-      <div class="ring" role="img" aria-label="A green CRT terminal with a hovering UFO and tractor beam"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
-      <h2>THE PUSCIVERSE</h2>
-      <p class="cap">A tarot site and a teaser for a band I love.</p>
-      <div class="status"><p class="quote"><em>Nobody found the door.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+      <div class="txt">
+        <h2>PU5C1VER5E</h2>
+        <p class="cap">A tarot site and a teaser for a band I love.</p>
+        <div class="status"><p class="quote"><em>Nobody found the door.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle" id="c8">
-      <div class="ring" role="img" aria-label="The Descend9Sound music player" style="background-image:url(img/ring8_d9s.jpg)"></div>
-      <h2>DESCEND9SOUND</h2>
-      <p class="cap">Six songs by itsalion, gathered in one place.</p>
-      <div class="status"><p class="quote"><em>Six songs, one home.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="ring" role="img" aria-label="A teal cassette, the Descend9Sound logo" style="background-image:url(img/ring8_d9s.jpg)"></div>
+      <div class="txt">
+        <h2>DESCEND9SOUND</h2>
+        <p class="cap">Six songs by itsalion, gathered in one place.</p>
+        <div class="status"><p class="quote"><em>Six songs, one home.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="circle c9" id="c9">
       <div class="ring hollow" role="img" aria-label="An empty ring that fills with light"></div>
-      <h2>ENTROPY</h2>
-      <p class="cap">A new track, in 6/4 and D minor.</p>
-      <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <div class="txt">
+        <h2>ENTROPY</h2>
+        <p class="cap">A new track, in 6/4 and D minor.</p>
+        <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      </div>
     </section>
     <section class="coda" id="coda">
       <h2>LIGHT</h2>
@@ -271,6 +301,7 @@
   var N = circles.length, PER = 11, TOTAL = (N) * PER;
   var rings = circles.map(function (c) { return c.querySelector('.ring'); });
   var progs = circles.map(function (c) { return c.querySelector('.prog'); });
+  var txtEls = circles.map(function (c) { return c.querySelector('.txt'); });
   var perCircle = circles.map(function () { return 0; });
   var started = false, lit = false, litAll = false, total = 0, current = 0, lastCatch = 0;
   var W = innerWidth, H = innerHeight, dpr = 1;
@@ -566,7 +597,7 @@
     var sx = rg.left - fr.left + rg.width / 2, sy = rg.top - fr.top + rg.height / 2, rr = rg.width / 2, bigs = [];
     for (var k = 0; k < PER; k++) bigs.push({ gi: k, x: sx + (Math.random() - 0.5) * rr * 0.9, y: sy + (Math.random() - 0.2) * rr * 0.6, vx: (Math.random() - 0.5) * 60, vy: 10, delay: k * 0.13, burst: 0.95 + k * 0.13, gone: false, trail: [] });
     pts.forEach(function (p, i) { p.g = Math.min(PER - 1, Math.floor(i * PER / pts.length)); p.ph = Math.random() * 6.28; p.on = false; p.x = 0; p.y = 0; p.vx = 0; p.vy = 0; p.age = 0; });
-    seqs.push({ t0: performance.now() + 1300, bigs: bigs, pts: pts, em: em });
+    seqs.push({ t0: performance.now() + 1300, bigs: bigs, pts: pts, em: em, sx: sx, rr: rr });
   }
   function hole(cx, cy, rx, ry, a) {
     vc.save(); vc.translate(cx, cy); vc.scale(1, ry / rx);
@@ -728,8 +759,11 @@
         if (rc.bottom < fr1.top || rc.top > fr1.bottom) continue;
         var fl = perCircle[ri] / PER, rcx = (rc.left - fr1.left + rc.width / 2) * VS, rcy = (rc.top - fr1.top + rc.height / 2) * VS, rrr = rc.width / 2 * VS * 1.2;
         hole(rcx, rcy, rrr, rrr, 0.2 + 0.8 * fl);
-        if (coarse && started) hole(rcx, rcy + rrr * 1.25, rrr * 1.7, rrr, 0.3 + 0.5 * fl);
-        else if (fl > 0) hole(rcx, rcy + rrr * 1.25, rrr * 1.7, rrr, 0.55 * fl);
+        var te = txtEls[ri], ta = (coarse && started) ? 0.3 + 0.5 * fl : 0.55 * fl;
+        if (te && ta > 0) {
+          var tr = te.getBoundingClientRect();
+          hole((tr.left - fr1.left + tr.width / 2) * VS, (tr.top - fr1.top + tr.height / 2) * VS, Math.max(tr.width * 0.62, 70) * VS, Math.max(tr.height * 0.72, 60) * VS, ta);
+        }
       }
       vc.globalCompositeOperation = 'source-over';
       if (!coarse || !started) {
@@ -795,10 +829,18 @@
       if (bright) fxc.globalCompositeOperation = 'source-over';
       sq.bigs.forEach(function (b) {
         if (b.gone || st < b.delay) return;
-        b.vy += 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        var qcx = bx + eb.width / 2, qcy = by + eb.height / 2, arrived;
+        if (Math.abs(qcx - sq.sx) > sq.rr * 1.05) {
+          // text sits beside the art: the embers travel across to it
+          var ddx = qcx - b.x, ddy = qcy - b.y, dist = Math.hypot(ddx, ddy) || 1, spd = Math.max(260, dist * 1.4);
+          b.vx += (ddx / dist * spd - b.vx) * Math.min(1, dt * 4); b.vy += (ddy / dist * spd - b.vy) * Math.min(1, dt * 4);
+          b.x += b.vx * dt; b.y += b.vy * dt; arrived = dist < 80;
+        } else {
+          b.vy += 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt; arrived = b.y >= by + eb.height * 0.45;
+        }
         b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 14) b.trail.shift();
         drawTrail(b.trail, bright ? '255,230,180' : WARM, 1); drawGlow(b.x, b.y, 18, bright ? '255,230,180' : WARM, Math.min(1, (st - b.delay) * 6));
-        if (b.y >= by + eb.height * 0.45 || st >= b.burst + 0.9) {
+        if (arrived || st >= b.burst + 1.4) {
           b.gone = true;
           sq.pts.forEach(function (p) { if (p.g === b.gi) { var an = Math.random() * 6.28, sp = 40 + Math.random() * 110; p.on = true; p.x = b.x; p.y = b.y; p.vx = Math.cos(an) * sp; p.vy = Math.sin(an) * sp - 30; } });
         }
