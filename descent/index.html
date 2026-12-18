@@ -381,12 +381,13 @@
     audioStarted = true;
     try {
       var a = new Audio('audio/descent-loop.mp3'); a.loop = true; a.volume = 0.7; a.muted = muted;
-      var fallback = function () { if (audioEl === a) { audioEl = null; startSynth(); } };
+      var fallback = function () { if (audioEl === a) audioEl = null; };
       a.addEventListener('error', fallback); audioEl = a;
       var pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
-    } catch (e) { startSynth(); }
+    } catch (e) {}
   }
   function startSynth() {
+    return; // no synthesized drone or chimes: only your music loop plays
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = 0.0; master.connect(ac.destination);
@@ -399,6 +400,7 @@
   }
   var STEPS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
   function note(semi, vol, dur) {
+    return; // chimes removed
     if (!ac || muted) return;
     try {
       var o = ac.createOscillator(), g = ac.createGain();
