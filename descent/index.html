@@ -140,6 +140,12 @@
   .chip { white-space: nowrap; }
   @media (max-width: 560px) { .long { display: none; } }
   .txt { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+  @media (max-width: 999px), (max-height: 559px) {
+    .circle { gap: 12px; padding-top: 62px; padding-bottom: 84px; }
+    .txt { gap: 12px; }
+    .ring { width: min(62vw, 34vh, 380px); }
+    .go { padding: 6px 14px; font-size: 16px; }
+  }
   @media (min-width: 1000px) and (min-height: 560px) {
     .circle { flex-direction: row; gap: clamp(36px, 6vw, 120px); padding: 70px 5vw 40px; }
     .circle:nth-child(even) { flex-direction: row-reverse; }
@@ -228,8 +234,8 @@
     <section class="circle" id="c5">
       <div class="ring" role="img" aria-label="Nine early works from the Archive, 2019 to 2023" style="background-image:url(img/ring5_archive.jpg)"></div>
       <div class="txt">
-        <h2>THE ARCHIVE</h2>
-        <p class="cap">November: nine early works from 2019 to 2023 finally got a home.</p>
+        <h2>THE MANY</h2>
+        <p class="cap">The archive is, for now, a small collection that has survived the weather and the story. A mystical place where form and shape emerged, where the muse first inspired and an artist was wooed.</p>
         <div class="status"><p class="quote"><em>The old work, kept.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       <a class="go" href="https://descend9down.github.io/archive.html" target="_blank" rel="noopener">VISIT THE ARCHIVE &rarr;</a>
       </div>
@@ -239,26 +245,26 @@
       <div class="txt">
         <h2>AN ARCANE IS BORN</h2>
         <p class="cap">As they reveal themselves, a new tarot world emerges with vibrance and color.</p>
-        <div class="status"><p class="quote"><em>Seventeen so far.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <div class="status"><p class="quote"><em>The full deck arrives in 2027.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       
       </div>
     </section>
     <section class="circle" id="c7">
-      <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
-      <div class="txt">
-        <h2>PU5C1VER5E</h2>
-        <p class="cap">A tarot site and a teaser, made in tribute to a band I love. Not fan art.</p>
-        <div class="status"><p class="quote"><em>Art breathing art breathing art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
-      
-      </div>
-    </section>
-    <section class="circle" id="c8">
       <div class="ring" role="img" aria-label="A teal cassette, the Descend9Sound logo" style="background-image:url(img/ring8_d9s.jpg)"></div>
       <div class="txt">
         <h2>DESCEND9SOUND</h2>
         <p class="cap">Six songs by itsalion, gathered in one place.</p>
         <div class="status"><p class="quote"><em>Six songs, one home.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       <a class="go" href="https://descend9down.github.io/descend9sound/" target="_blank" rel="noopener">LISTEN &rarr;</a>
+      </div>
+    </section>
+    <section class="circle" id="c8">
+      <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+      <div class="txt">
+        <h2>PU5C1VER5E</h2>
+        <p class="cap">A tarot site and a teaser, made in tribute to a band I love. Not fan art.</p>
+        <div class="status"><p class="quote"><em>Art breathing art breathing art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      
       </div>
     </section>
     <section class="circle c9" id="c9">
