@@ -160,6 +160,9 @@
   .ring canvas.ringk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: scale(1.32); opacity: 0; transition: opacity 0.8s ease; }
   .ring canvas.ringk.on { opacity: 1; }
   .go { display: none; font-family: var(--mono); font-size: 18px; letter-spacing: 0.16em; color: var(--ember); text-decoration: none; border: 1px solid var(--gold-dim); border-radius: 999px; padding: 8px 18px; background: rgba(7,6,10,0.65); text-shadow: 0 0 8px #000; opacity: 0; }
+  .addr { display: none; margin: 0; font-family: var(--mono); font-size: 17px; letter-spacing: 0.12em; color: var(--gold-dim); text-shadow: 0 0 8px #000; opacity: 0; }
+  .circle.done .addr, body.lit .addr { display: block; animation: goin 1.2s ease 5.9s forwards; }
+  body.lit .addr { animation-delay: 0.6s; }
   .go:hover, .go:focus-visible { color: #fff6df; border-color: var(--ember); outline: none; }
   .circle.done .go, body.lit .go { display: inline-block; animation: goin 1.2s ease 5.6s forwards; }
   body.lit .go { animation-delay: 0.4s; }
@@ -189,10 +192,10 @@
     <section class="circle" id="c1">
       <div class="ring" role="img" aria-label="The Beholder, one of the first interactive pieces on the site" style="background-image:url(img/ring1_beholder.jpg)"></div>
       <div class="txt">
-        <h2>THE SITE BEGINS</h2>
+        <h2>A NEW BEGINNING</h2>
         <p class="cap">After more than ten years of creation and artistry, the work found its way out of the darkness and into a new digital light.</p>
         <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
-      <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">DESCEND9DOWN.GITHUB.IO &rarr;</a>
+      <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">SEE THE LIGHT&hellip; &rarr;</a><p class="addr">descend9down.github.io</p>
       </div>
     </section>
     <section class="circle" id="c2">
@@ -244,7 +247,7 @@
       <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
       <div class="txt">
         <h2>PU5C1VER5E</h2>
-        <p class="cap">A tarot site and a teaser, an homage to a band I love. Not fan art.</p>
+        <p class="cap">A tarot site and a teaser, made in tribute to a band I love. Not fan art.</p>
         <div class="status"><p class="quote"><em>Art breathing art breathing art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       
       </div>
