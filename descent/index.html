@@ -380,7 +380,8 @@
   function startAudio() {
     audioStarted = true;
     try {
-      var a = new Audio('audio/descent-loop.mp3'); a.loop = true; a.volume = 0.7; a.muted = muted;
+      var a = new Audio('audio/descent-loop.mp3'); a.loop = true; a.volume = 0; a.muted = muted;
+      var t0 = performance.now(), fi = setInterval(function () { var k = Math.min(1, (performance.now() - t0) / 3500); a.volume = 0.7 * k * k * (3 - 2 * k); if (k >= 1) clearInterval(fi); }, 50);
       var fallback = function () { if (audioEl === a) audioEl = null; };
       a.addEventListener('error', fallback); audioEl = a;
       var pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
