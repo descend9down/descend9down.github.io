@@ -140,6 +140,12 @@
   .chip { white-space: nowrap; }
   @media (max-width: 560px) { .long { display: none; } }
   .txt { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+  @media (max-width: 999px), (max-height: 559px) {
+    .circle { gap: 12px; padding-top: 62px; padding-bottom: 84px; }
+    .txt { gap: 12px; }
+    .ring { width: min(62vw, 34vh, 380px); }
+    .go { padding: 6px 14px; font-size: 16px; }
+  }
   @media (min-width: 1000px) and (min-height: 560px) {
     .circle { flex-direction: row; gap: clamp(36px, 6vw, 120px); padding: 70px 5vw 40px; }
     .circle:nth-child(even) { flex-direction: row-reverse; }
@@ -160,6 +166,9 @@
   .ring canvas.ringk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: scale(1.32); opacity: 0; transition: opacity 0.8s ease; }
   .ring canvas.ringk.on { opacity: 1; }
   .go { display: none; font-family: var(--mono); font-size: 18px; letter-spacing: 0.16em; color: var(--ember); text-decoration: none; border: 1px solid var(--gold-dim); border-radius: 999px; padding: 8px 18px; background: rgba(7,6,10,0.65); text-shadow: 0 0 8px #000; opacity: 0; }
+  .addr { display: none; margin: 0; font-family: var(--mono); font-size: 17px; letter-spacing: 0.12em; color: var(--gold-dim); text-shadow: 0 0 8px #000; opacity: 0; }
+  .circle.done .addr, body.lit .addr { display: block; animation: goin 1.2s ease 5.9s forwards; }
+  body.lit .addr { animation-delay: 0.6s; }
   .go:hover, .go:focus-visible { color: #fff6df; border-color: var(--ember); outline: none; }
   .circle.done .go, body.lit .go { display: inline-block; animation: goin 1.2s ease 5.6s forwards; }
   body.lit .go { animation-delay: 0.4s; }
@@ -189,27 +198,27 @@
     <section class="circle" id="c1">
       <div class="ring" role="img" aria-label="The Beholder, one of the first interactive pieces on the site" style="background-image:url(img/ring1_beholder.jpg)"></div>
       <div class="txt">
-        <h2>THE SITE BEGINS</h2>
-        <p class="cap">April 1: the first commit, and a grid of prints by the end of the week.</p>
-        <div class="status"><p class="quote"><em>It started in April.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
-      <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">SEE THE SITE &rarr;</a>
+        <h2>A NEW BEGINNING</h2>
+        <p class="cap">After more than ten years of creation and artistry, the work found its way out of the darkness and into a new digital light.</p>
+        <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">SEE THE LIGHT&hellip; &rarr;</a><p class="addr">descend9down.github.io</p>
       </div>
     </section>
     <section class="circle" id="c2">
       <div class="ring" role="img" aria-label="A grid of the nine interactive pieces" style="background-image:url(img/ring2_nine.jpg)"></div>
       <div class="txt">
-        <h2>NINE PIECES THAT MOVE</h2>
-        <p class="cap">Nine interactive pieces, all from this year. Open one and it unfolds into a kaleidoscope.</p>
-        <div class="status"><p class="quote"><em>Nine. All new this year.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <h2>THE NINE</h2>
+        <p class="cap">Nine pieces that created an unforeseen journey into light and reflection.</p>
+        <div class="status"><p class="quote"><em>Nine ways into the light.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       <a class="go" href="https://descend9down.github.io/" target="_blank" rel="noopener">OPEN A PIECE &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c3">
       <div class="ring" role="img" aria-label="A piece folded into a nine-fold kaleidoscope" style="background-image:url(img/ring3_engine.jpg)"></div>
       <div class="txt">
-        <h2>THE KALEIDOSCOPE ENGINE</h2>
-        <p class="cap">I rebuilt it as a shader in September, then swapped in its final version in November.</p>
-        <div class="status"><p class="quote"><em>Rebuilt until it was right.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <h2>KALOS EIDOS</h2>
+        <p class="cap">Where the Nine gave life and light fluidity. A unique and exquisite kaleidoscope engine of refraction.</p>
+        <div class="status"><p class="quote"><em>Art emerging in endless forms.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       <a class="go" href="https://descend9down.github.io/scarab.html" target="_blank" rel="noopener">SPIN ONE &rarr;</a>
       </div>
     </section>
@@ -217,16 +226,16 @@
       <div class="ring" role="img" aria-label="The stained-glass cathedral piece, Kalos Eidos" style="background-image:url(img/ring4_cathedral.jpg)"></div>
       <div class="txt">
         <h2>THE CATHEDRAL</h2>
-        <p class="cap">October 29: a dark cathedral you can descend into took over the front page.</p>
-        <div class="status"><p class="quote"><em>A descent you can enter.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <p class="cap">A piece created to adorn color and light within sacred shape.</p>
+        <div class="status"><p class="quote"><em>Color and light, made sacred.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       <a class="go" href="https://descend9down.github.io/kalos_eidos.html" target="_blank" rel="noopener">ENTER THE CATHEDRAL &rarr;</a>
       </div>
     </section>
     <section class="circle" id="c5">
       <div class="ring" role="img" aria-label="Nine early works from the Archive, 2019 to 2023" style="background-image:url(img/ring5_archive.jpg)"></div>
       <div class="txt">
-        <h2>THE ARCHIVE</h2>
-        <p class="cap">November: nine early works from 2019 to 2023 finally got a home.</p>
+        <h2>THE MANY</h2>
+        <p class="cap">The archive is, for now, a small collection that has survived the weather and the story. A mystical place where form and shape emerged, where the muse first inspired and an artist was wooed.</p>
         <div class="status"><p class="quote"><em>The old work, kept.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       <a class="go" href="https://descend9down.github.io/archive.html" target="_blank" rel="noopener">VISIT THE ARCHIVE &rarr;</a>
       </div>
@@ -236,20 +245,11 @@
       <div class="txt">
         <h2>AN ARCANE IS BORN</h2>
         <p class="cap">As they reveal themselves, a new tarot world emerges with vibrance and color.</p>
-        <div class="status"><p class="quote"><em>Seventeen so far.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <div class="status"><p class="quote"><em>The full deck arrives in 2027.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       
       </div>
     </section>
     <section class="circle" id="c7">
-      <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
-      <div class="txt">
-        <h2>PU5C1VER5E</h2>
-        <p class="cap">A tarot site and a teaser, an homage to a band I love. Not fan art.</p>
-        <div class="status"><p class="quote"><em>Art breathing art breathing art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
-      
-      </div>
-    </section>
-    <section class="circle" id="c8">
       <div class="ring" role="img" aria-label="A teal cassette, the Descend9Sound logo" style="background-image:url(img/ring8_d9s.jpg)"></div>
       <div class="txt">
         <h2>DESCEND9SOUND</h2>
@@ -258,13 +258,22 @@
       <a class="go" href="https://descend9down.github.io/descend9sound/" target="_blank" rel="noopener">LISTEN &rarr;</a>
       </div>
     </section>
-    <section class="circle c9" id="c9">
-      <div class="ring hollow" role="img" aria-label="An empty ring that fills with light"></div>
+    <section class="circle" id="c8">
+      <div class="ring" role="img" aria-label="A green CRT terminal seen through a fisheye peephole, with a hovering UFO"><video src="img/ring7_pusciverse.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
       <div class="txt">
-        <h2>ENTROPY</h2>
-        <p class="cap">A new track, in 6/4 and D minor.</p>
-        <div class="status"><p class="quote"><em>&ldquo;And thence we came forth to rebehold the stars.&rdquo;</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+        <h2>PU5C1VER5E</h2>
+        <p class="cap">A tarot site and a teaser, made in tribute to a band I love. Not fan art.</p>
+        <div class="status"><p class="quote"><em>Art breathing art breathing art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
       
+      </div>
+    </section>
+    <section class="circle c9" id="c9">
+      <div class="ring" role="img" aria-label="The Archetypes notebook cover, a spiral zooming out to the title and handwriting"><video src="img/ring9_archetypes.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+      <div class="txt">
+        <h2>ARCHETYPES</h2>
+        <p class="cap">A place for art inspired by the music and artistry that has brought emotion and meaning to so many.</p>
+        <div class="status"><p class="quote"><em>Art Breathing Art Breathing Art.</em><span class="cue" aria-hidden="true">&darr;</span></p></div>
+      <a class="go" href="https://descend9down.github.io/prints.html" target="_blank" rel="noopener">SEE ARCHETYPES &rarr;</a>
       </div>
     </section>
     <section class="coda" id="coda">
@@ -380,13 +389,15 @@
   function startAudio() {
     audioStarted = true;
     try {
-      var a = new Audio('audio/descent-loop.mp3'); a.loop = true; a.volume = 0.7; a.muted = muted;
-      var fallback = function () { if (audioEl === a) { audioEl = null; startSynth(); } };
+      var a = new Audio('audio/descent-loop.mp3'); a.loop = true; a.volume = 0; a.muted = muted;
+      var t0 = performance.now(), fi = setInterval(function () { var k = Math.min(1, (performance.now() - t0) / 3500); a.volume = 0.7 * k * k * (3 - 2 * k); if (k >= 1) clearInterval(fi); }, 50);
+      var fallback = function () { if (audioEl === a) audioEl = null; };
       a.addEventListener('error', fallback); audioEl = a;
       var pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
-    } catch (e) { startSynth(); }
+    } catch (e) {}
   }
   function startSynth() {
+    return; // no synthesized drone or chimes: only your music loop plays
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = 0.0; master.connect(ac.destination);
@@ -399,6 +410,7 @@
   }
   var STEPS = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24];
   function note(semi, vol, dur) {
+    return; // chimes removed
     if (!ac || muted) return;
     try {
       var o = ac.createOscillator(), g = ac.createGain();
