@@ -127,6 +127,8 @@ beholderImg.onload = () => {
   imgLoaded = true;
   img.src = IMG_SRC;
   resizeAll();
+  // Deep link: scarab.html?kalos (or #kalos) opens straight into Kalos Eidos mode
+  if (/[?&#]kalos/i.test(location.search + location.hash)) toggleKaleidoscope();
 };
 beholderImg.src = IMG_SRC;
 
